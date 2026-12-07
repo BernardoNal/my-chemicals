@@ -53,11 +53,14 @@ class ChemicalsController < ApplicationController
   end
 
   def search
-    authorize Chemical  # <-- adiciona isso
-    query = params[:q]
+    authorize Chemical
+    query = params[:q].to_s.strip
 
-    chemicals = if query.present?
-                  Chemical.where("product_name ILIKE ?", "%#{query}%").limit(5)
+    chemicals = if query.length >= 2
+                  escaped_query = ActiveRecord::Base.sanitize_sql_like(query)
+                  Chemical.where("product_name ILIKE ?", "%#{escaped_query}%")
+                          .order(:product_name, :id)
+                          .limit(5)
                 else
                   Chemical.none
                 end

@@ -58,9 +58,13 @@ class ChemicalsController < ApplicationController
 
     chemicals = if query.length >= 2
                   escaped_query = ActiveRecord::Base.sanitize_sql_like(query)
-                  Chemical.where("product_name ILIKE ?", "%#{escaped_query}%")
-                          .order(:product_name, :id)
-                          .limit(5)
+                  results = Chemical.where("unaccent(product_name) ILIKE unaccent(?)", "%#{escaped_query}%")
+                                    .order(:product_name, :id)
+                  excluded_ids = Array(params[:exclude_ids]).select do |id|
+                    id.to_s.match?(/\A\d+\z/)
+                  end
+                  results = results.where.not(id: excluded_ids) if excluded_ids.any?
+                  results.limit(5)
                 else
                   Chemical.none
                 end

@@ -106,4 +106,36 @@ RSpec.describe "Chemical search", type: :request do
       )
     end
   end
+
+  describe "searching without accents" do
+    it "matches accented product names when the query omits accents" do
+      Chemical.create!(
+        product_name: "Óleo de Neem",
+        compound_product: "Compound",
+        type_product: "Fungicida",
+        area: "Milho",
+        measurement_unit: "L",
+        amount: 1
+      )
+
+      get search_chemicals_path, params: { q: "oleo" }
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body).map { |chemical| chemical.fetch("product_name") }).to eq(
+        ["Óleo de Neem (1L)"]
+      )
+    end
+  end
+
+  describe "excluding chemicals already selected in the form" do
+    it "omits the supplied chemical ids from the search results" do
+      get search_chemicals_path, params: {
+        q: "Vor",
+        exclude_ids: [chemicals(:one).id]
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)).to eq([])
+    end
+  end
 end

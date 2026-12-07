@@ -1,0 +1,72 @@
+<%
+  search_url ||= nil
+  search_params ||= {}
+  options ||= []
+  selected ||= form.object.public_send(attribute)
+  selected_value = selected.respond_to?(:id) ? selected.id : selected
+  selected_label ||= if selected.respond_to?(:product_name)
+                       "#{selected.product_name} (#{selected.amount}#{selected.measurement_unit})"
+                     else
+                       ""
+                     end
+  input_id = "#{form.object_name}_#{attribute}_search"
+  results_id = "#{input_id}_results"
+  error_id = "#{input_id}_error"
+  association_attribute = attribute.to_s.delete_suffix("_id").to_sym
+  error_message = form.object.errors.full_messages_for(attribute).first ||
+                  form.object.errors.full_messages_for(association_attribute).first
+  mode = search_url.present? ? "remote" : "local"
+%>
+
+<div class="searchable-select"
+     data-controller="searchable-select"
+     data-searchable-select-mode-value="<%= mode %>"
+     data-searchable-select-search-url-value="<%= search_url %>"
+     data-searchable-select-search-params-value="<%= search_params.to_json %>"
+     data-searchable-select-options-value="<%= options.to_json %>"
+     data-searchable-select-empty-message-value="Nenhum resultado encontrado.">
+  <%= label_tag input_id, label %>
+  <div class="position-relative">
+    <%= text_field_tag nil, selected_label,
+          id: input_id,
+          class: "form-control",
+          placeholder: placeholder,
+          autocomplete: "off",
+          role: "combobox",
+          aria: {
+            autocomplete: "list",
+            expanded: false,
+            controls: results_id,
+            errormessage: error_message.present? ? error_id : nil,
+            invalid: error_message.present?
+          },
+          data: {
+            searchable_select_target: "input",
+            action: "input->searchable-select#input keydown->searchable-select#onKeydown"
+          } %>
+    <%= form.hidden_field attribute,
+          value: selected_value,
+          data: { searchable_select_target: "hidden" } %>
+    <%= button_tag "Limpar seleção",
+          type: "button",
+          class: "btn btn-link p-0",
+          hidden: selected_value.blank?,
+          data: {
+            searchable_select_target: "clearButton",
+            action: "searchable-select#clear"
+          } %>
+    <div id="<%= results_id %>"
+         class="list-group position-absolute w-100 overflow-auto shadow-sm z-3"
+         role="listbox"
+         style="max-height: 18rem"
+         aria-label="<%= label %>"
+         hidden
+         data-searchable-select-target="results"></div>
+  </div>
+  <p class="small text-muted mb-0" role="status" aria-live="polite" data-searchable-select-target="status"></p>
+  <p id="<%= error_id %>"
+     class="invalid-feedback d-block"
+     role="alert"
+     <%= "hidden" if error_message.blank? %>
+     data-searchable-select-target="error"><%= error_message %></p>
+</div>

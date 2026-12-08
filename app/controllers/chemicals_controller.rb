@@ -53,11 +53,18 @@ class ChemicalsController < ApplicationController
   end
 
   def search
-    authorize Chemical  # <-- adiciona isso
-    query = params[:q]
+    authorize Chemical
+    query = params[:q].to_s.strip
 
-    chemicals = if query.present?
-                  Chemical.where("product_name ILIKE ?", "%#{query}%").limit(5)
+    chemicals = if query.length >= 2
+                  escaped_query = ActiveRecord::Base.sanitize_sql_like(query)
+                  results = Chemical.where("unaccent(product_name) ILIKE unaccent(?)", "%#{escaped_query}%")
+                                    .order(:product_name, :id)
+                  excluded_ids = Array(params[:exclude_ids]).select do |id|
+                    id.to_s.match?(/\A\d+\z/)
+                  end
+                  results = results.where.not(id: excluded_ids) if excluded_ids.any?
+                  results.limit(5)
                 else
                   Chemical.none
                 end

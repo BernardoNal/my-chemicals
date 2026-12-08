@@ -19,6 +19,9 @@
   border-radius: 8px;
 }
 
+.searchable-select [role="status"]:empty {
+  display: none;
+}
 
 .form-title {
   text-align: center;

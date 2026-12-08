@@ -51,7 +51,16 @@
         <h3 class ="form-title">Químicos</h3>
           <div class="form-shape col-10 col-md-8 mx-auto mt-3">
             <%= simple_form_for [@activity, @activity_chemical]  do |f| %>
-              <%= f.input :chemical_id, as: :select, collection: @chemicals.order(product_name: :asc).map { |chemical| ["#{chemical.product_name&.truncate(30)}(#{chemical.measurement_unit})", chemical.id] }, label: "Químico" %>
+              <%= render "shared/searchable_select",
+                    form: f,
+                    attribute: :chemical_id,
+                    selected: @activity_chemical.chemical || @activity_chemical.chemical_id,
+                    selected_label: @activity_chemical.chemical&.then { |chemical| "#{chemical.product_name} (#{chemical.amount}#{chemical.measurement_unit})" },
+                    search_url: search_chemicals_path,
+                    search_params: { "exclude_ids[]" => @activity.activity_chemicals.pluck(:chemical_id) },
+                    options: [],
+                    label: "Químico",
+                    placeholder: "Buscar químico..." %>
               <%= f.input :quantity, input_html: { min: 0 }, label: "Quantidade" %>
               <%= f.button :submit, "Adicionar", class: "my-2 btn-login" %>
              <% end %>

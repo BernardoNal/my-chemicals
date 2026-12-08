@@ -25,7 +25,7 @@
      data-searchable-select-search-params-value="<%= search_params.to_json %>"
      data-searchable-select-options-value="<%= options.to_json %>"
      data-searchable-select-empty-message-value="Nenhum resultado encontrado.">
-  <%= label_tag input_id, label %>
+  <%= label_tag input_id, label, class: "form-label d-block mb-2" %>
   <div class="position-relative">
     <%= text_field_tag nil, selected_label,
           id: input_id,

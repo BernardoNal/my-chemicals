@@ -1,18 +1,28 @@
-<%= render "shared/modal", title: "Detalhes do produto"  do %>
-  <div class="col-10 mx-auto ">
-    <div class="card-small row">
-        <h2><strong>Químico</strong>: <%= @chemical.product_name %></h2>
-      <div class="col-md-4 my-2">
-        <p><strong>Composto</strong>: <%= @chemical.compound_product %></p>
-        <p><strong>Tipo</strong>: <%= @chemical.type_product.titleize %></p>
+<%= render "shared/modal", title: "Detalhes do produto" do %>
+  <div class="chemical-details">
+    <p class="chemical-details-name"><%= @chemical.product_name %></p>
+
+    <dl class="chemical-details-grid">
+      <div class="chemical-detail">
+        <dt>Composto</dt>
+        <dd><%= @chemical.compound_product %></dd>
       </div>
-      <div class="col-md-4 my-2">
-        <p><strong>Medida</strong>: <%= @chemical.measurement_unit %></p>
-        <p><strong>Embalagem</strong>: <%= @chemical.amount %></p>
+      <div class="chemical-detail">
+        <dt>Tipo</dt>
+        <dd><%= @chemical.type_product.titleize %></dd>
       </div>
-      <div class="col-md-4 my-2">
-        <p><strong>Área de atuação</strong>: <%= @chemical.area %></p>
+      <div class="chemical-detail">
+        <dt>Medida</dt>
+        <dd><%= @chemical.measurement_unit %></dd>
       </div>
-    </div>
+      <div class="chemical-detail">
+        <dt>Embalagem</dt>
+        <dd><%= @chemical.amount %></dd>
+      </div>
+      <div class="chemical-detail">
+        <dt>Área de atuação</dt>
+        <dd><%= @chemical.area %></dd>
+      </div>
+    </dl>
   </div>
 <% end %>

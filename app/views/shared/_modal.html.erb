@@ -1,12 +1,15 @@
 <%= turbo_frame_tag "modal", target: "_top" do %>
-  <div data-controller= "modal">
+  <div data-controller="modal" data-action="keydown.esc@window->modal#closeModal">
     <div class="transparent-overlay dark-transparent-background" data-action="click->modal#closeModal"></div>
-    <div class="modal-card rounded">
-      <div class="d-flex justify-content-between m-2">
-        <h2 class="fw-bold pending-date m-2"><i class="fa-regular fa-file-lines"></i> <%= title %></h2>
-        <h2><i class="fa-solid fa-xmark fa-fade modal-close-button position-absolute-end" data-action="click->modal#closeModal"></i></h2>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="modal-heading">
+        <h2 id="modal-title"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <%= title %></h2>
+        <button type="button" class="modal-close-button" aria-label="Fechar janela"
+                data-action="click->modal#closeModal">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
       </div>
       <%= yield %>
-    </div>
+    </section>
   </div>
 <% end %>

@@ -5,6 +5,7 @@ export default class extends Controller {
   connect() {
     if (this.element.classList.contains("modal-close")) {this.element.classList.remove("modal-close")}
     this.element.classList.add("modal-open")
+    this.element.querySelector('[role="dialog"]')?.focus()
   }
 
   closeModal() {

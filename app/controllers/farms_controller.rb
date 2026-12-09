@@ -5,8 +5,10 @@ class FarmsController < ApplicationController
   # Displays a list of farms
   def index
     @farms = policy_scope(Farm)
-    @storages = []
-    farm_select
+    @storages = Storage.joins(:farm)
+                       .where(farms: { id: @farms.select(:id) })
+                       .includes(:farm)
+                       .order("farms.name ASC, storages.name ASC")
     storage_select
     search_chemical
     render_pdf
@@ -73,19 +75,14 @@ class FarmsController < ApplicationController
     @farm = Farm.find(params[:id])
   end
 
-  # Selects a farm
-  def farm_select
-    return unless params[:farm_id].present?
-
-    @farm = Farm.find(params[:farm_id])
-    @storages = @farm.storages
-  end
-
   # Selects a storage
   def storage_select
     return unless params[:storage_id].present?
 
-    @storage = Storage.find(params[:storage_id])
+    @storage = @storages.find_by(id: params[:storage_id])
+    raise Pundit::NotAuthorizedError unless @storage
+
+    @farm = @storage.farm
     @carts = @storage.carts
     @cart = Cart.new
     @chemical_totals = Chemical.joins(:cart_chemicals)

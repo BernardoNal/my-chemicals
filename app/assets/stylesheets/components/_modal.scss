@@ -1,24 +1,24 @@
 .modal-card {
-  background-color: $bg-page;
-  margin: 50vh auto;
-  max-width: 80%;
+  background: #fff;
+  border-radius: 0.85rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
   position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  transform: translateY(-50%);
+  left: 50%;
+  max-height: calc(100vh - 2rem);
+  max-width: 46rem;
+  overflow-y: auto;
+  padding: 1.5rem;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 2rem);
   z-index: 1001;
-  border: 25%;
-  // padding:20px;
 }
 
 .transparent-overlay {
-  align-items: center;
-  display: flex;
-  height: 1000vh;
-  justify-content: center;
+  bottom: 0;
+  display: block;
   left: 0;
   position: fixed;
   top: 0;
@@ -27,5 +27,346 @@
 }
 
 .dark-transparent-background {
-  background-color: rgba($color: #000, $alpha: 0.55);
+  background-color: rgba($color: #222, $alpha: 0.58);
+}
+
+.modal-heading {
+  align-items: center;
+  border-bottom: 1px solid rgba(112, 122, 98, 0.24);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+}
+
+.modal-heading h2 {
+  color: $form-title;
+  font-family: $home-font;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.modal-heading h2 i {
+  color: $dark-green;
+  margin-right: 0.35rem;
+}
+
+.modal-close-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #777d87;
+  display: inline-flex;
+  flex: 0 0 2.5rem;
+  font-size: 1.4rem;
+  height: 2.5rem;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  width: 2.5rem;
+}
+
+.modal-close-button:hover,
+.modal-close-button:focus-visible {
+  background: #f0f1f2;
+  color: $form-title;
+}
+
+.chemical-details-name {
+  color: $dark-green;
+  font-family: $home-font;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.chemical-details-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.chemical-detail {
+  background: #f7f8f6;
+  border: 1px solid rgba(112, 122, 98, 0.14);
+  border-radius: 0.65rem;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+}
+
+.chemical-detail dt {
+  color: #72766d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+}
+
+.chemical-detail dd {
+  color: $form-title;
+  font-size: 1rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+  .modal-card {
+    padding: 1.1rem;
+  }
+
+  .chemical-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inventory-location-bar {
+  align-items: center;
+  background: #fff;
+  border-radius: 0.85rem;
+  box-shadow: 0 0.35rem 1.1rem rgba(52, 52, 52, 0.14);
+  display: flex;
+  gap: 1.25rem;
+  margin: 1.5rem auto;
+  max-width: 56rem;
+  padding: 1.1rem 1.4rem;
+}
+
+.inventory-location-icon {
+  align-items: center;
+  background: rgba(109, 119, 96, 0.12);
+  border-radius: 0.7rem;
+  color: $dark-green;
+  display: inline-flex;
+  flex: 0 0 3.5rem;
+  font-size: 1.6rem;
+  height: 3.5rem;
+  justify-content: center;
+}
+
+.inventory-location-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.inventory-location-label {
+  color: $dark-green;
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.inventory-location-details p {
+  color: $form-title;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.inventory-location-details strong {
+  font-weight: 700;
+}
+
+.inventory-location-divider {
+  background: #d7d9d3;
+  flex: 0 0 1px;
+  height: 2.5rem;
+}
+
+.inventory-location-change {
+  align-items: center;
+  background: #fff;
+  border: 1px solid $dark-green;
+  border-radius: 0.7rem;
+  color: $dark-green;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 1rem;
+  font-weight: 700;
+  gap: 0.65rem;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.65rem 1rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.inventory-location-change:hover,
+.inventory-location-change:focus-visible {
+  background: $dark-green;
+  color: #fff;
+}
+
+.inventory-selection-backdrop {
+  align-items: center;
+  background: rgba(38, 37, 34, 0.58);
+  display: grid;
+  inset: 0;
+  justify-items: center;
+  padding: 1.25rem;
+  position: fixed;
+  z-index: 1060;
+}
+
+.inventory-selection-backdrop[hidden] {
+  display: none;
+}
+
+.inventory-selection-dialog {
+  background: #fff;
+  border-radius: 0.85rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.22);
+  max-width: 40rem;
+  padding: 1.75rem 2rem;
+  width: 100%;
+}
+
+.inventory-selection-heading {
+  align-items: center;
+  border-bottom: 1px solid rgba(112, 122, 98, 0.22);
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  position: relative;
+}
+
+.inventory-selection-icon {
+  align-items: center;
+  background: rgba(112, 122, 98, 0.14);
+  border-radius: 50%;
+  color: $dark-green;
+  display: inline-flex;
+  flex: 0 0 3rem;
+  font-size: 1.35rem;
+  height: 3rem;
+  justify-content: center;
+}
+
+.inventory-selection-heading h2 {
+  color: $form-title;
+  font-family: $home-font;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.inventory-selection-heading p {
+  color: #6f6c66;
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.inventory-selection-close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #777d87;
+  display: inline-flex;
+  font-size: 1.4rem;
+  height: 2.5rem;
+  justify-content: center;
+  margin-left: auto;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  width: 2.5rem;
+}
+
+.inventory-selection-close:hover,
+.inventory-selection-close:focus-visible {
+  background: #f0f1f2;
+  color: $form-title;
+}
+
+.inventory-selection-dialog .form-label {
+  color: $form-title;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.inventory-selection-dialog select {
+  border-color: #d7dbe1;
+  border-radius: 0.65rem !important;
+  font-size: 1.05rem;
+  min-height: 3.2rem;
+}
+
+.inventory-selection-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.inventory-selection-actions [data-action="inventory-selection#close"] {
+  margin-right: auto;
+}
+
+.inventory-selection-actions .btn-outline-secondary {
+  border-color: #d7dbe1;
+  border-radius: 0.65rem;
+  color: $form-title;
+  min-width: 7rem;
+  padding: 0.6rem 1rem;
+}
+
+.inventory-selection-actions .btn-login {
+  border: 0;
+  border-radius: 0.65rem;
+  min-width: 9rem;
+  padding: 0.6rem 1rem;
+  width: auto;
+}
+
+@media (max-width: 575.98px) {
+  .inventory-selection-dialog {
+    padding: 1.25rem;
+  }
+
+  .inventory-selection-heading {
+    gap: 0.75rem;
+  }
+
+  .inventory-selection-heading h2 {
+    font-size: 1.2rem;
+  }
+
+  .inventory-selection-heading p {
+    font-size: 0.9rem;
+  }
+
+  .inventory-selection-icon {
+    flex-basis: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .inventory-location-bar {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .inventory-location-icon {
+    flex-basis: 2.75rem;
+    font-size: 1.25rem;
+    height: 2.75rem;
+  }
+
+  .inventory-location-details p {
+    font-size: 1.05rem;
+  }
+
+  .inventory-location-divider {
+    display: none;
+  }
+
+  .inventory-location-change {
+    grid-column: 1 / -1;
+  }
 }

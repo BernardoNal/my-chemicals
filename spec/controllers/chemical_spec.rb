@@ -81,6 +81,8 @@ RSpec.describe ChemicalsController, type:  :controller do
   end
 
   describe "GET show" do
+    render_views
+
     let(:chemical) { create(:chemical) }
     it "returns a 200" do
       sign_in users(:henrique)
@@ -92,6 +94,22 @@ RSpec.describe ChemicalsController, type:  :controller do
       get :show, params: { id: chemical.id }
       expect(assigns(:chemical)).to be_a(Chemical)
       expect(assigns(:chemical)).to eq(chemical)
+    end
+
+    it "renders accessible modal details for the chemical" do
+      sign_in users(:henrique)
+      get :show, params: { id: chemical.id }
+
+      document = Nokogiri::HTML(response.body)
+      dialog = document.at_css('[role="dialog"]')
+
+      expect(dialog["aria-modal"]).to eq("true")
+      expect(dialog["aria-labelledby"]).to eq("modal-title")
+      expect(document.at_css(".chemical-details-name").text).to eq(chemical.product_name)
+      expect(document.css(".chemical-detail dt").map(&:text)).to include(
+        "Composto", "Tipo", "Medida", "Embalagem", "Área de atuação"
+      )
+      expect(document.at_css("button[aria-label='Fechar janela']")).to be_present
     end
   end
 

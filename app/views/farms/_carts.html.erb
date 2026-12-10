@@ -1,114 +1,115 @@
-<div class="container">
-  <div class="search-bar px-5">
-  <%= simple_form_for :search, url: root_path(), method: :get, data: { turbo_action: "replace" } do |f| %>
-    <%= hidden_field_tag 'farm_id', params[:farm_id] if params[:farm_id].present? %>
-    <%= hidden_field_tag 'storage_id', params[:storage_id] if params[:storage_id].present? %>
-    <%= hidden_field_tag :filter, params[:filter] if params[:filter].present? %>
-    <div class="form-group">
-      <div class="input-group">
-          <input class="form-control string required" type="text" placeholder="Buscar produto" name="search[query]" id="search_query"
-                value="<%= params[:search][:query] if params[:search].present? %>" />
-          <div class="input-group-append">
-            <button name="button" type="submit" class="btn btn-flat">
-              <i class="fas fa-search"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    <% end %>
-  </div>
-
- <div class="card-btn row mb-3">
-  <div class="col-sm-4">
-    <h2 class="mt-4">Meus produtos:</h2>
-
-    <%= link_to farms_path(format: :pdf, farm_id: @storage.farm_id, storage_id: @storage.id),
-                class: "btn-plus-sign", title: "Exportar PDF" do %>
-      <i class="fa-solid fa-file-pdf"></i>
-    <% end %>
-  </div>
-
-  <div class="col-sm-8 p-0">
-    <div class="row align-items-start">
-      <% manager = @storage.farm.employees.find_by(user_id: current_user.id) %>
-      <% can_manage = manager&.manager || @storage.farm.user == current_user %>
-
-      <% if can_manage %>
-        <div class="col-md-6 d-flex justify-content-center mb-3 mb-md-0">
-          <%= render "product_form_button",
-                      storage: storage,
-                      cart: cart,
-                      entry: 1,
-                      icon: "fa-up-long",
-                      text: "Entrada de produto",
-                      btn_class: "btn-new-product" %>
-        </div>
+<div class="inventory-dashboard">
+  <section class="inventory-search-panel" aria-label="Buscar produtos no estoque">
+    <%= form_with url: farms_path, scope: :search, method: :get,
+                  data: { turbo_action: "replace" }, class: "inventory-search-form" do |form| %>
+      <%= hidden_field_tag :storage_id, params[:storage_id] if params[:storage_id].present? %>
+      <%= hidden_field_tag :filter, params[:filter] if params[:filter].present? %>
+      <%= form.label :query, "Buscar produto", class: "visually-hidden" %>
+      <%= form.search_field :query,
+                            value: params.dig(:search, :query),
+                            placeholder: "Buscar produto",
+                            class: "inventory-search-input" %>
+      <%= form.button type: "submit", class: "inventory-search-submit", aria: { label: "Buscar" } do %>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
       <% end %>
+    <% end %>
+  </section>
 
-      <div class="col-md-6 d-flex justify-content-center">
-        <%= render "product_form_button",
-                    storage: storage,
-                    cart: cart,
-                    entry: 0,
-                    icon: "fa-down-long",
-                    text: "Saída de produto",
-                    btn_class: "btn-out-product" %>
+  <% total_chemicals = 30 %>
+  <% offset = params[:set].to_i % total_chemicals == 0 ? params[:set].to_i : 0 %>
+  <% page_chemicals = chemical_totals.limit(total_chemicals).offset(offset).to_a %>
+  <% inventory_count = chemical_totals.length %>
+  <% latest_inventory_update = @carts.where(approved: true).maximum(:updated_at) %>
+  <% manager = storage.farm.employees.find_by(user_id: current_user.id) %>
+  <% can_manage = manager&.manager || storage.farm.user == current_user %>
+
+  <section class="inventory-overview" aria-labelledby="inventory-title">
+    <div class="inventory-overview-heading">
+      <div>
+        <h2 id="inventory-title">Estoque</h2>
+        <p>Produtos registrados neste estoque</p>
       </div>
-
-      <% if @carts.present? %>
-        <p class="text-center mt-3">
-          Última atualização: <%= @carts.last.updated_at.strftime('%d/%m/%Y') %>
-        </p>
+      <%= link_to farms_path(format: :pdf, farm_id: storage.farm_id, storage_id: storage.id),
+                  class: "inventory-export-button", title: "Exportar PDF", aria: { label: "Exportar estoque em PDF" } do %>
+        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+        <span>Exportar PDF</span>
       <% end %>
     </div>
-  </div>
-</div>
 
-    <% total_chemicals = 30 %>
-    <% offset = params[:set].to_i % total_chemicals == 0 ? params[:set].to_i : 0 %>
-   <div id="cart-<%= cart.id %>" class="table-responsive col-12">
-    <table id="search-results-bottom" class="table table-dark table-striped table-bordered ">
-      <thead>
-        <tr>
-          <th class='text-center' scope="col">
-            <%= link_to "Nome", farms_path(request.query_parameters.merge(filter: 0)), class: "#{'text-decoration-none' unless params[:filter].to_i == 0} #{'text-decoration-underline' if params[:filter].to_i == 0} text-white" %>
-          </th>
-          <th class='text-center' scope="col">
-            <%= link_to "Tipo", farms_path(request.query_parameters.merge(filter: 1)), class: "#{'text-decoration-none' unless params[:filter].to_i == 1} #{'text-decoration-underline' if params[:filter].to_i == 1} text-white" %>
-          </th>
-          <th class='text-center d-none d-sm-table-cell' scope="col">
-            <%= link_to "Composto", farms_path(request.query_parameters.merge(filter: 3)), class: "#{'text-decoration-none' unless params[:filter].to_i == 3} #{'text-decoration-underline' if params[:filter].to_i == 3} text-white" %>
-          </th>
-          <th class='text-center' scope="col">
-            <%= link_to "Total em estoque", farms_path(request.query_parameters.merge(filter: 2)), class: "#{'text-decoration-none' unless params[:filter].to_i == 2} #{'text-decoration-underline' if params[:filter].to_i == 2} text-white" %>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @chemical_totals.limit(total_chemicals).offset(offset).each do |chemical| %>
-           <% if chemical.total_quantity > 0   %>
+    <div class="inventory-action-row">
+      <% if can_manage %>
+        <%= render "product_form_button",
+                   storage: storage,
+                   cart: cart,
+                   entry: 1,
+                   icon: "fa-up-long",
+                   text: "Entrada de produto",
+                   btn_class: "btn-new-product" %>
+      <% end %>
+
+      <%= render "product_form_button",
+                 storage: storage,
+                 cart: cart,
+                 entry: 0,
+                 icon: "fa-down-long",
+                 text: "Saída de produto",
+                 btn_class: "btn-out-product" %>
+    </div>
+
+    <div class="inventory-meta">
+      <span><%= pluralize(inventory_count, "produto", "produtos") %></span>
+      <% if latest_inventory_update %>
+        <span>Atualizado em <time datetime="<%= latest_inventory_update.iso8601 %>"><%= latest_inventory_update.strftime("%d/%m/%Y às %H:%M") %></time></span>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="inventory-results" aria-label="Produtos no estoque">
+    <% if page_chemicals.any? %>
+      <div class="table-responsive">
+        <table id="search-results-bottom" class="table table-dark table-striped table-bordered inventory-table">
+          <thead>
             <tr>
-              <td class='text-center'><%= link_to chemical_path(chemical), data: {turbo_frame: :modal}, class: "text-decoration-none text-white" do %> <%= chemical.product_name.capitalize %> <% end %></td>
-              <td class='text-center'><%= chemical.type_product.titleize %></td>
-              <td class='text-center d-none d-sm-table-cell'><%= chemical.compound_product.capitalize %></td>
-              <td class='text-center'><%= number_with_precision(chemical.total, precision: 2) %> <%= chemical.measurement_unit %></td>
+              <th scope="col"><%= link_to "Nome", farms_path(request.query_parameters.merge(filter: 0)), class: "#{'is-active' if params[:filter].to_i == 0}" %></th>
+              <th scope="col"><%= link_to "Tipo", farms_path(request.query_parameters.merge(filter: 1)), class: "#{'is-active' if params[:filter].to_i == 1}" %></th>
+              <th scope="col" class="d-none d-sm-table-cell"><%= link_to "Composto", farms_path(request.query_parameters.merge(filter: 3)), class: "#{'is-active' if params[:filter].to_i == 3}" %></th>
+              <th scope="col" class="text-end"><%= link_to "Total em estoque", farms_path(request.query_parameters.merge(filter: 2)), class: "#{'is-active' if params[:filter].to_i == 2}" %></th>
             </tr>
+          </thead>
+          <tbody>
+            <% page_chemicals.each do |chemical| %>
+              <tr>
+                <td><%= link_to chemical.product_name, chemical_path(chemical), data: { turbo_frame: :modal }, class: "inventory-product-link" %></td>
+                <td><%= chemical.type_product.titleize %></td>
+                <td class="d-none d-sm-table-cell"><%= chemical.compound_product %></td>
+                <td class="text-end text-nowrap"><%= number_with_precision(chemical.total, precision: 2) %> <%= chemical.measurement_unit %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="inventory-empty-state">
+        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+        <h3>Nenhum produto encontrado</h3>
+        <p>Tente ajustar a busca ou escolha outro estoque.</p>
+      </div>
+    <% end %>
+
+    <% if inventory_count > total_chemicals %>
+      <nav class="inventory-pagination" aria-label="Paginação do inventário">
+        <% if offset.positive? %>
+          <%= link_to farms_path(request.query_parameters.merge(set: offset - total_chemicals)), aria: { label: "Página anterior" } do %>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
           <% end %>
         <% end %>
-
-      </tbody>
-    </table>
-  </div>
-   <p class="icon-lg-right "> <% if offset > 0 %>
-        <%= link_to farms_path(request.query_parameters.merge(set: offset - total_chemicals)), class: "text-dgreen text-decoration-none" do %>
-          <i class="fa-solid fa-arrow-left"></i>
+        <span>Página <%= (offset / total_chemicals) + 1 %></span>
+        <% if offset + total_chemicals < inventory_count %>
+          <%= link_to farms_path(request.query_parameters.merge(set: offset + total_chemicals)), aria: { label: "Próxima página" } do %>
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <% end %>
         <% end %>
-      <% end %>
-      Página <%=(offset/total_chemicals)+1 %>
-      <% if offset+total_chemicals < @chemical_totals.length %>
-        <%= link_to farms_path(request.query_parameters.merge(set: offset + total_chemicals)), class: "text-dgreen text-decoration-none" do %>
-          <i class="fa-solid fa-arrow-right"></i>
-        <% end %>
-      <% end %>
-    </p>
+      </nav>
+    <% end %>
+  </section>
 </div>

@@ -73,7 +73,7 @@
               <th scope="col"><%= link_to "Nome", farms_path(request.query_parameters.merge(filter: 0)), class: "#{'is-active' if params[:filter].to_i == 0}" %></th>
               <th scope="col"><%= link_to "Tipo", farms_path(request.query_parameters.merge(filter: 1)), class: "#{'is-active' if params[:filter].to_i == 1}" %></th>
               <th scope="col" class="d-none d-sm-table-cell"><%= link_to "Composto", farms_path(request.query_parameters.merge(filter: 3)), class: "#{'is-active' if params[:filter].to_i == 3}" %></th>
-              <th scope="col" class="text-end"><%= link_to "Total em estoque", farms_path(request.query_parameters.merge(filter: 2)), class: "#{'is-active' if params[:filter].to_i == 2}" %></th>
+              <th scope="col" class="text-start"><%= link_to "Total em estoque", farms_path(request.query_parameters.merge(filter: 2)), class: "#{'is-active' if params[:filter].to_i == 2}" %></th>
             </tr>
           </thead>
           <tbody>
@@ -82,7 +82,7 @@
                 <td><%= link_to chemical.product_name, chemical_path(chemical), data: { turbo_frame: :modal }, class: "inventory-product-link" %></td>
                 <td><%= chemical.type_product.titleize %></td>
                 <td class="d-none d-sm-table-cell"><%= chemical.compound_product %></td>
-                <td class="text-end text-nowrap"><%= number_with_precision(chemical.total, precision: 2) %> <%= chemical.measurement_unit %></td>
+                <td class="text-start text-nowrap"><%= number_with_precision(chemical.total, precision: 2) %> <%= chemical.measurement_unit %></td>
               </tr>
             <% end %>
           </tbody>

@@ -126,15 +126,80 @@
 
 .inventory-location-bar {
   align-items: center;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+  background: #fff;
+  border-radius: 0.85rem;
+  box-shadow: 0 0.35rem 1.1rem rgba(52, 52, 52, 0.14);
   display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-  margin: 1.25rem auto;
-  max-width: 38rem;
-  padding: 0.75rem 1rem;
+  gap: 1.25rem;
+  margin: 1.5rem auto;
+  max-width: 56rem;
+  padding: 1.1rem 1.4rem;
+}
+
+.inventory-location-icon {
+  align-items: center;
+  background: rgba(109, 119, 96, 0.12);
+  border-radius: 0.7rem;
+  color: $dark-green;
+  display: inline-flex;
+  flex: 0 0 3.5rem;
+  font-size: 1.6rem;
+  height: 3.5rem;
+  justify-content: center;
+}
+
+.inventory-location-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.inventory-location-label {
+  color: $dark-green;
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.inventory-location-details p {
+  color: $form-title;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.inventory-location-details strong {
+  font-weight: 700;
+}
+
+.inventory-location-divider {
+  background: #d7d9d3;
+  flex: 0 0 1px;
+  height: 2.5rem;
+}
+
+.inventory-location-change {
+  align-items: center;
+  background: #fff;
+  border: 1px solid $dark-green;
+  border-radius: 0.7rem;
+  color: $dark-green;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 1rem;
+  font-weight: 700;
+  gap: 0.65rem;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.65rem 1rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.inventory-location-change:hover,
+.inventory-location-change:focus-visible {
+  background: $dark-green;
+  color: #fff;
 }
 
 .inventory-selection-backdrop {
@@ -281,7 +346,27 @@
   }
 
   .inventory-location-bar {
-    align-items: stretch;
-    flex-direction: column;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .inventory-location-icon {
+    flex-basis: 2.75rem;
+    font-size: 1.25rem;
+    height: 2.75rem;
+  }
+
+  .inventory-location-details p {
+    font-size: 1.05rem;
+  }
+
+  .inventory-location-divider {
+    display: none;
+  }
+
+  .inventory-location-change {
+    grid-column: 1 / -1;
   }
 }

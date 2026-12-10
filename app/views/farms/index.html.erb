@@ -7,12 +7,17 @@
        data-action="keydown.esc->inventory-selection#close">
     <% if @storage %>
       <div class="inventory-location-bar">
-        <span>
+        <span class="inventory-location-icon" aria-hidden="true">
           <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
-          <strong><%= @storage.name %></strong> (<%= @farm.name %>)
         </span>
-        <button type="button" class="btn btn-outline-secondary"
+        <div class="inventory-location-details">
+          <span class="inventory-location-label">Local de estoque</span>
+          <p><strong><%= @storage.name %></strong> <span>(<%= @farm.name %>)</span></p>
+        </div>
+        <span class="inventory-location-divider" aria-hidden="true"></span>
+        <button type="button" class="inventory-location-change"
                 data-action="inventory-selection#open">
+          <i class="fa-solid fa-right-left" aria-hidden="true"></i>
           Alterar estoque
         </button>
       </div>

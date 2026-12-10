@@ -47,6 +47,8 @@ RSpec.describe "Inventory flow", type: :request do
     expect(document.at_css(".inventory-export-button").text).to include("Exportar PDF")
     expect(document.at_css(".inventory-product-link").text).to eq("Vorax")
     expect(document.at_css(".inventory-table")["class"]).to include("table-dark")
+    expect(document.at_css(".inventory-table thead th.text-start").text).to include("Total em estoque")
+    expect(document.at_css(".inventory-table tbody td.text-start").text).to include("L")
     expect(document.at_css(".inventory-meta").text).to include("Atualizado em")
   end
 

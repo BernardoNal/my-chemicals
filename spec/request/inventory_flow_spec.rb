@@ -42,6 +42,7 @@ RSpec.describe "Inventory flow", type: :request do
       farms(:one).name,
       "Alterar estoque"
     )
+    expect(document.at_css(".inventory-selection-close")["aria-label"]).to eq("Fechar janela")
     expect(document.at_css(".inventory-overview h2").text).to eq("Estoque")
     expect(document.at_css(".inventory-search-input")).to be_present
     expect(document.at_css(".inventory-export-button").text).to include("Exportar PDF")

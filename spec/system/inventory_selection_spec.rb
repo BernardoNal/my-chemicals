@@ -28,7 +28,7 @@ RSpec.describe "Inventory selection modal", type: :system do
 
     click_button "Alterar estoque"
     expect(page).to have_css('[role="dialog"]', visible: true)
-    click_button "Fechar janela"
+    find(".inventory-selection-close").click
     expect(page).to have_no_css('[role="dialog"]', visible: true)
 
     click_button "Alterar estoque"

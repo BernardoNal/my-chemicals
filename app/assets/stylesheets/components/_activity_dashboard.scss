@@ -1,0 +1,605 @@
+.dashboard-page {
+  max-width: 1120px;
+  color: $form-title;
+}
+
+.activities-page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.activities-page-header .title-big {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.activities-page-header .title-big h1 {
+  margin: 0;
+}
+
+.activities-dashboard-link {
+  flex: 0 0 auto;
+  border: 1px solid $dark-green;
+  border-radius: 8px;
+  color: $dark-green;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.activities-dashboard-link:hover,
+.activities-dashboard-link:focus {
+  background: $dark-green;
+  color: #fff;
+}
+
+.activity-navigation {
+  position: relative;
+}
+
+.activity-navigation-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 18px;
+}
+
+.activity-navigation-toggle:before,
+.activity-navigation-toggle:after {
+  display: none;
+}
+
+.activity-navigation-toggle:focus-visible,
+.activity-navigation-menu .dropdown-item:focus-visible {
+  outline: 2px solid $dark-green;
+  outline-offset: -2px;
+}
+
+.activity-navigation-menu {
+  top: 0;
+  left: 100%;
+  right: auto;
+  margin-left: 0.125rem;
+}
+
+.activity-navigation-menu.opens-left {
+  right: 100%;
+  left: auto;
+  margin-right: 0.125rem;
+  margin-left: 0;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin: 28px 0 22px;
+
+  h1 {
+    margin: 0;
+    color: $form-title;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 700;
+  }
+
+  h1 i {
+    color: $dark-green;
+    margin-right: 8px;
+  }
+}
+
+.dashboard-eyebrow {
+  margin: 0 0 5px;
+  color: $dark-green;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.dashboard-subtitle {
+  margin: 7px 0 0;
+  color: #62645d;
+  font-size: 1rem;
+}
+
+.dashboard-filter-card,
+.dashboard-panel,
+.dashboard-summary-card,
+.dashboard-empty-state {
+  border: 1px solid rgba($dark-green, 0.12);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(42, 39, 33, 0.07);
+}
+
+.dashboard-filter-card {
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.dashboard-filters {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+}
+
+.dashboard-filter-field,
+.dashboard-farm-context {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dashboard-filter-label {
+  margin: 0;
+  color: #575950;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.dashboard-farm-name {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  color: $dark-green;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-farm-name i {
+  flex: 0 0 auto;
+}
+
+.dashboard-filter-card .form-control,
+.dashboard-filter-card .form-select {
+  min-height: 40px;
+  border-color: #d7d8d2;
+  border-radius: 8px;
+}
+
+.dashboard-submit {
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: $dark-green;
+  color: #fff;
+  font-weight: 700;
+}
+
+.dashboard-submit:hover,
+.dashboard-submit:focus {
+  background: darken($dark-green, 8%);
+  color: #fff;
+}
+
+.dashboard-no-farms {
+  align-self: center;
+  flex: 1 1 auto;
+  margin: 0;
+  color: #66685f;
+}
+
+.dashboard-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff1ef;
+  color: #8f2f28;
+}
+
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dashboard-summary-card {
+  display: flex;
+  min-width: 0;
+  min-height: 120px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 19px 22px;
+}
+
+.dashboard-summary-primary {
+  border-color: $dark-green;
+  background: $dark-green;
+  color: #fff;
+}
+
+.dashboard-summary-label,
+.dashboard-summary-note {
+  font-size: 0.84rem;
+}
+
+.dashboard-summary-label {
+  opacity: 0.82;
+}
+
+.dashboard-summary-card strong {
+  display: block;
+  overflow: hidden;
+  margin: 4px 0;
+  font-size: 1.7rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-summary-card .dashboard-period,
+.dashboard-summary-card .dashboard-farm-summary {
+  font-size: 1.12rem;
+}
+
+.dashboard-summary-primary .dashboard-summary-note {
+  opacity: 0.78;
+}
+
+.dashboard-content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.dashboard-panel {
+  min-width: 0;
+  padding: 21px 22px;
+}
+
+.dashboard-panel-wide {
+  grid-column: span 2;
+}
+
+.dashboard-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dashboard-panel-heading h2,
+.dashboard-empty-state h2 {
+  margin: 0;
+  color: $form-title;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.dashboard-panel-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba($dark-green, 0.1);
+  color: $dark-green;
+}
+
+.dashboard-bars,
+.dashboard-type-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.dashboard-bar-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 11px;
+}
+
+.dashboard-bar-label,
+.dashboard-bar-value,
+.dashboard-type-heading,
+.dashboard-simple-list strong {
+  color: #454740;
+  font-size: 0.9rem;
+}
+
+.dashboard-bar-value {
+  text-align: right;
+}
+
+.dashboard-bar-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #eceee9;
+}
+
+.dashboard-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  background: $dark-green;
+}
+
+.dashboard-type-list,
+.dashboard-simple-list,
+.dashboard-chemical-list,
+.dashboard-more-chemicals ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-type-list li + li {
+  margin-top: 3px;
+}
+
+.dashboard-type-heading,
+.dashboard-simple-list li,
+.dashboard-more-chemicals li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dashboard-simple-list li {
+  padding: 12px 0;
+  margin: 0;
+  border-bottom: 1px solid #eceee9;
+}
+
+.dashboard-simple-list li:last-child {
+  border-bottom: 0;
+}
+
+.dashboard-chemical-list li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eceee9;
+}
+
+.dashboard-chemical-list li:last-child {
+  border-bottom: 0;
+}
+
+.dashboard-chemical-rank {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba($dark-green, 0.1);
+  color: $dark-green;
+  font-weight: 700;
+}
+
+.dashboard-chemical-info {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dashboard-chemical-info a,
+.dashboard-more-chemicals a {
+  overflow: hidden;
+  color: $form-title;
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+}
+
+.dashboard-chemical-info a:hover,
+.dashboard-more-chemicals a:hover {
+  color: $dark-green;
+  text-decoration: underline;
+}
+
+.dashboard-chemical-info span,
+.dashboard-chemical-list > li > i,
+.dashboard-more-chemicals li span {
+  color: #71736c;
+  font-size: 0.85rem;
+}
+
+.dashboard-empty-inline {
+  margin: 0;
+  color: #62645d;
+}
+
+.dashboard-more-chemicals {
+  padding-top: 12px;
+  border-top: 1px solid #eceee9;
+}
+
+.dashboard-more-chemicals summary {
+  color: $dark-green;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dashboard-more-chemicals ul {
+  padding-top: 10px;
+}
+
+.dashboard-more-chemicals li {
+  padding: 8px 0;
+  margin: 0;
+}
+
+.dashboard-empty-state {
+  padding: 54px 20px;
+  text-align: center;
+}
+
+.dashboard-empty-state > i {
+  margin-bottom: 13px;
+  color: $dark-green;
+  font-size: 2rem;
+}
+
+.dashboard-empty-state p {
+  margin: 8px 0 0;
+  color: #62645d;
+}
+
+.dashboard-chemical-detail {
+  margin-top: 16px;
+}
+
+.dashboard-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  color: $dark-green;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dashboard-back-link:hover {
+  color: darken($dark-green, 10%);
+  text-decoration: underline;
+}
+
+.dashboard-chemical-title {
+  margin: 0 0 5px;
+  color: $form-title;
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+
+.dashboard-chemical-subtitle {
+  margin: 0 0 22px;
+  color: #62645d;
+}
+
+.dashboard-detail-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 99px;
+  background: rgba($dark-green, 0.1);
+  color: $dark-green;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dashboard-detail-table {
+  margin-bottom: 0;
+}
+
+.dashboard-detail-table thead th {
+  color: #56584f;
+  font-size: 0.83rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .activities-page-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .activities-dashboard-link {
+    align-self: center;
+  }
+
+  .dashboard-header {
+    margin-top: 18px;
+  }
+
+  .dashboard-filter-card {
+    padding: 15px;
+  }
+
+  .dashboard-filters {
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .dashboard-filter-field,
+  .dashboard-farm-context {
+    flex: 1 1 calc(50% - 12px);
+  }
+
+  .dashboard-farm-select {
+    flex-basis: 100%;
+  }
+
+  .dashboard-submit {
+    flex: 1 1 100%;
+  }
+
+  .dashboard-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .dashboard-summary-primary {
+    grid-column: span 2;
+  }
+
+  .dashboard-summary-card {
+    min-height: 104px;
+    padding: 15px;
+  }
+
+  .dashboard-content-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .dashboard-panel-wide {
+    grid-column: auto;
+  }
+
+  .dashboard-panel {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .activity-navigation-menu {
+    position: static;
+    margin: 2px 0 4px 12px;
+    right: auto;
+    left: auto;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-summary-primary {
+    grid-column: auto;
+  }
+
+  .dashboard-bar-row {
+    grid-template-columns: 72px minmax(0, 1fr) 24px;
+    gap: 8px;
+  }
+}

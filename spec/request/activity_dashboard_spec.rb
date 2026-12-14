@@ -17,9 +17,21 @@ RSpec.describe "Activity dashboard", type: :request do
       }
 
       expect(response).to have_http_status(:ok)
-      page_text = Nokogiri::HTML(response.body).text.squish
-      expect(page_text).to include("Galpão principal")
-      expect(page_text).to include("2 atividades concluídas")
+      document = Nokogiri::HTML(response.body)
+      expect(document.text).to include("Galpão principal")
+      expect(document.at_css(".dashboard-summary-primary strong").text).to eq("2")
+      expect(response.body).to include("name=\"farm_id\"")
+      expect(response.body).to include("Dashboard de atividades")
+      expect(response.body).to include("dashboard-bar-fill")
+      expect(Nokogiri::HTML(response.body).css("select#farm_id")).to be_empty
+      navigation = document.at_css(".activity-navigation")
+      expect(navigation.at_css(".activity-navigation-toggle").text).to include("Atividades")
+      expect(navigation["data-controller"]).to include("activity-menu")
+      expect(navigation.at_css(".activity-navigation-menu").key?("hidden")).to be(true)
+      expect(navigation.css(".activity-navigation-menu a").map { |link| link["href"] }).to contain_exactly(
+        activities_path,
+        activity_dashboard_path
+      )
     end
 
     it "does not include another user's farms when an inaccessible farm is requested" do
@@ -32,10 +44,10 @@ RSpec.describe "Activity dashboard", type: :request do
       }
 
       expect(response).to have_http_status(:ok)
-      page_text = Nokogiri::HTML(response.body).text.squish
-      expect(page_text).not_to include("Atividade privada de Rogério")
-      expect(page_text).not_to include("Fazenda secundária")
-      expect(page_text).to include("1 atividade concluída")
+      document = Nokogiri::HTML(response.body)
+      expect(document.text).not_to include("Atividade privada de Rogério")
+      expect(document.text).not_to include("Fazenda secundária")
+      expect(document.at_css(".dashboard-summary-primary strong").text).to eq("1")
     end
 
     it "offers a farm selector when the user has multiple farms" do
@@ -48,6 +60,7 @@ RSpec.describe "Activity dashboard", type: :request do
       expect(response.body).to include("Galpão principal")
       expect(response.body).to include("Fazenda secundária")
       expect(response.body).to include("Todas as fazendas")
+      expect(Nokogiri::HTML(response.body).css("select#farm_id")).not_to be_empty
     end
 
     it "falls back to the default period when given invalid dates" do
@@ -55,6 +68,17 @@ RSpec.describe "Activity dashboard", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Selecione um período válido.")
+    end
+  end
+
+  describe "navigation to the dashboard" do
+    it "provides a direct dashboard link from the activities page" do
+      get activities_path
+
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).at_css(".activities-dashboard-link")["href"]).to eq(
+        activity_dashboard_path
+      )
     end
   end
 
@@ -67,7 +91,7 @@ RSpec.describe "Activity dashboard", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Vorax")
-      expect(response.body).to include("Utilizado em 2 atividades")
+      expect(Nokogiri::HTML(response.body).at_css(".dashboard-detail-count").text).to include("2 atividades")
       expect(response.body).to include("Galpão principal")
       expect(response.body).to include("Plantio de Milho")
     end
@@ -81,7 +105,7 @@ RSpec.describe "Activity dashboard", type: :request do
       }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Utilizado em 1 atividade")
+      expect(Nokogiri::HTML(response.body).at_css(".dashboard-detail-count").text).to include("1 atividade")
       expect(response.body).not_to include("Atividade privada de Rogério")
       expect(response.body).not_to include("Fazenda secundária")
     end

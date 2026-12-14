@@ -27,9 +27,32 @@
               <%= link_to carts_path, class: "dropdown-item" do %>
               <i class="fa-solid fa-sheet-plastic"></i>  </i>Registros
               <% end %>
-              <%= link_to activities_path, class: "dropdown-item" do %>
-               <i class="fa-solid fa-list-check"></i>  </i>Atividades
-              <% end %>
+              <div class="activity-navigation"
+                   data-controller="activity-menu"
+                   data-action="click@window->activity-menu#closeIfOutside keydown.esc@window->activity-menu#closeOnEscape">
+                <button class="dropdown-item activity-navigation-toggle"
+                        id="activityNavigationToggle"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="activityNavigationMenu"
+                        data-activity-menu-target="trigger"
+                        data-action="click->activity-menu#toggle">
+                  <span><i class="fa-solid fa-list-check" aria-hidden="true"></i> Atividades</span>
+                  <i class="fa-solid fa-chevron-right activity-navigation-chevron" aria-hidden="true" data-activity-menu-target="chevron"></i>
+                </button>
+                <ul class="dropdown-menu activity-navigation-menu" id="activityNavigationMenu" aria-labelledby="activityNavigationToggle" hidden data-activity-menu-target="menu">
+                  <li>
+                    <%= link_to activities_path, class: "dropdown-item" do %>
+                      <i class="fa-solid fa-list-check" aria-hidden="true"></i> Lista de atividades
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to activity_dashboard_path, class: "dropdown-item" do %>
+                      <i class="fa-solid fa-chart-column" aria-hidden="true"></i> Dashboard de atividades
+                    <% end %>
+                  </li>
+                </ul>
+              </div>
               <%= link_to employees_path, class: "dropdown-item" do %>
               <i class="fa-solid fa-users"></i> Funcionarios
               <% end %>

@@ -1,7 +1,10 @@
 <div class="container container-view my-4">
-   <div class="title-big">
-    <%= link_to activities_path, class: "text-decoration-none" do %>
-      <h1><i class="fa-solid fa-list-check"></i>  </i> Atividades</h1>
+   <div class="activities-page-header">
+    <div class="title-big">
+      <h1><i class="fa-solid fa-list-check" aria-hidden="true"></i> Atividades</h1>
+    </div>
+    <%= link_to activity_dashboard_path, class: "btn activities-dashboard-link" do %>
+      <i class="fa-solid fa-chart-column" aria-hidden="true"></i> Dashboard de atividades
     <% end %>
   </div>
   <div class="card-small bg-white py-2 px-4 text-smallX">

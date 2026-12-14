@@ -12,6 +12,9 @@ Rails.application.configure do
   # Do not eager load code on boot.
   config.eager_load = false
 
+  # Resolve assets from source files while developing instead of using a stale precompiled manifest.
+  config.assets.debug = true
+
   config.time_zone = 'Brasilia'
   # Show full error reports.
   config.consider_all_requests_local = true

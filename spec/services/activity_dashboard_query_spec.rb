@@ -55,11 +55,23 @@ RSpec.describe ActivityDashboardQuery do
         activities(:one).date_end => 2,
         activities(:two).date_end => 1
       )
+      expect(query.activities_by_month).to eq(
+        activities(:one).date_end.beginning_of_month => 2,
+        activities(:two).date_end.beginning_of_month => 1
+      )
       expect(query.activities_by_farm).to eq(
         [farms(:one).id, farms(:one).name] => 2,
         [farms(:two).id, farms(:two).name] => 1
       )
       expect(query.activities_by_type).to eq("Colheita" => 1, "teste" => 2)
+    end
+
+    it "ranks the most frequently used locations" do
+      activities(:one).update!(place: "Sede")
+      activities(:two).update!(place: "Sede")
+      create_activity(farm: farms(:one), date_end: start_date + 5.days, place: "Talhão Norte")
+
+      expect(query.activities_by_place).to eq("Sede" => 2, "Talhão Norte" => 1)
     end
   end
 
@@ -96,11 +108,12 @@ RSpec.describe ActivityDashboardQuery do
     end
   end
 
-  def create_activity(farm:, date_end:, activity_type: "Plantio")
+  def create_activity(farm:, date_end:, activity_type: "Plantio", place: nil)
     Activity.create!(
       farm: farm,
       activity_type: activity_type,
       area: "Campo",
+      place: place,
       date_start: date_end,
       date_end: date_end
     )

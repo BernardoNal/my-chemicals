@@ -10,7 +10,63 @@ RSpec.describe "Activity dashboard", type: :request do
   end
 
   describe "GET /activities/dashboard" do
+    it "defaults to the last twelve months" do
+      get activity_dashboard_path
+
+      expect(response).to have_http_status(:ok)
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css("#period option[selected][value='last_12_months']")).to be_present
+      expect(document.at_css(".dashboard-header-link")["href"]).to eq(activities_path)
+      expect(document.at_css(".dashboard-period").text).to include(
+        (Date.current - 12.months).strftime("%d/%m/%Y"),
+        Date.current.strftime("%d/%m/%Y")
+      )
+    end
+
+    it "applies the last three months preset" do
+      get activity_dashboard_path, params: { period: "last_3_months" }
+
+      expect(response).to have_http_status(:ok)
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css("#period option[selected][value='last_3_months']")).to be_present
+      expect(document.at_css(".dashboard-period").text).to include(
+        (Date.current - 3.months).strftime("%d/%m/%Y"),
+        Date.current.strftime("%d/%m/%Y")
+      )
+    end
+
+    it "filters by a selected calendar year" do
+      Activity.create!(
+        farm: farms(:one),
+        description: "Atividade de 2025",
+        activity_type: "Aplicação",
+        area: "Talhão",
+        date_start: Date.new(2025, 1, 1),
+        date_end: Date.new(2025, 1, 10)
+      )
+
+      get activity_dashboard_path, params: { period: "year", year: "2025" }
+
+      expect(response).to have_http_status(:ok)
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css("#year option[selected]")["value"]).to eq("2025")
+      expect(document.at_css(".dashboard-summary-primary strong").text).to eq("1")
+      expect(document.at_css(".dashboard-period").text).to include("01/01/2025", "31/12/2025")
+      expect(document.css(".dashboard-month-column").length).to eq(12)
+      month_labels = document.css(".dashboard-month-column").map do |month|
+        month.at_css(".dashboard-month-label").text
+      end
+      expect(month_labels).to include("fev/2025")
+      tab_labels = document.css(".dashboard-tab").map(&:text).map(&:squish)
+      expect(tab_labels).to contain_exactly("Visão geral", "Químicos utilizados")
+      expect(document.css(".dashboard-donut-legend li").length).to eq(1)
+      expect(document.at_css(".dashboard-place-list").text.squish).to include("Local não informado", "1")
+    end
+
     it "defaults to the user's only farm and filters completed activities by period" do
+      activities(:one).update!(place: "Sede")
+      activities(:two).update!(place: "Sede")
+
       get activity_dashboard_path, params: {
         date_start: Date.current.iso8601,
         date_end: (Date.current + 40.days).iso8601
@@ -20,9 +76,10 @@ RSpec.describe "Activity dashboard", type: :request do
       document = Nokogiri::HTML(response.body)
       expect(document.text).to include("Galpão principal")
       expect(document.at_css(".dashboard-summary-primary strong").text).to eq("2")
+      expect(document.at_css(".dashboard-place-list").text.squish).to include("Sede", "2")
       expect(response.body).to include("name=\"farm_id\"")
       expect(response.body).to include("Dashboard de atividades")
-      expect(response.body).to include("dashboard-bar-fill")
+      expect(response.body).to include("dashboard-month-fill")
       expect(Nokogiri::HTML(response.body).css("select#farm_id")).to be_empty
       navigation = document.at_css(".activity-navigation")
       expect(navigation.at_css(".activity-navigation-toggle").text).to include("Atividades")

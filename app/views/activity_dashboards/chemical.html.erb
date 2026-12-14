@@ -1,5 +1,5 @@
 <div class="container container-view dashboard-page my-4">
-  <% dashboard_filters = { date_start: @date_start, date_end: @date_end, farm_id: @selected_farm&.id }.compact %>
+  <% dashboard_filters = { period: @period, date_start: @date_start, date_end: @date_end, year: @selected_year, farm_id: @selected_farm&.id }.compact %>
   <header class="dashboard-header">
     <div>
       <p class="dashboard-eyebrow">Detalhe de uso</p>

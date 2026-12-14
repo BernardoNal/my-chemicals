@@ -19,6 +19,14 @@ class ActivityDashboardQuery
     activities.group(:date_end).order(:date_end).count
   end
 
+  # Group completed activities by the month of their end date.
+  def activities_by_month
+    activities.group(Arel.sql("DATE_TRUNC('month', activities.date_end)::date"))
+              .order(Arel.sql("DATE_TRUNC('month', activities.date_end)::date ASC"))
+              .count
+              .transform_keys(&:to_date)
+  end
+
   # Group completed activities by farm.
   def activities_by_farm
     activities.joins(:farm)
@@ -30,6 +38,15 @@ class ActivityDashboardQuery
   # Group completed activities by activity type.
   def activities_by_type
     activities.group(:activity_type).order(:activity_type).count
+  end
+
+  # Rank the five most frequently used activity locations.
+  def activities_by_place
+    activities.group(:place)
+              .order(Arel.sql("COUNT(*) DESC, activities.place ASC NULLS LAST"))
+              .count
+              .first(5)
+              .to_h
   end
 
   # Rank chemicals by distinct activities that used them, independent of quantity.

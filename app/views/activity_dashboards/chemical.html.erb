@@ -1,0 +1,36 @@
+<div class="container container-view my-4">
+  <% dashboard_filters = { date_start: @date_start, date_end: @date_end, farm_id: @selected_farm&.id }.compact %>
+  <div class="title-big">
+    <h1><i class="fa-solid fa-flask" aria-hidden="true"></i> Uso do químico</h1>
+  </div>
+
+  <section class="card-small bg-white p-3">
+    <%= link_to "Voltar ao dashboard", activity_dashboard_path(dashboard_filters), class: "btn-back" %>
+    <h2><%= @chemical.product_name %></h2>
+    <p>Utilizado em <%= @chemical.activity_count %> <%= @chemical.activity_count == 1 ? "atividade" : "atividades" %> no período selecionado.</p>
+
+    <h3>Atividades e fazendas</h3>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Data de término</th>
+            <th scope="col">Atividade</th>
+            <th scope="col">Fazenda</th>
+            <th scope="col">Quantidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @chemical_uses.each do |use| %>
+            <tr>
+              <td><%= use.activity.date_end&.strftime("%d/%m/%Y") %></td>
+              <td><%= use.activity.description %></td>
+              <td><%= use.activity.farm.name %></td>
+              <td><%= number_with_precision(use.quantity, precision: 2) %> <%= @chemical.measurement_unit %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

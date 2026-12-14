@@ -1,0 +1,80 @@
+<div class="container container-view my-4">
+  <% dashboard_filters = { date_start: @date_start, date_end: @date_end, farm_id: @selected_farm&.id }.compact %>
+  <div class="title-big">
+    <h1><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Dashboard de atividades</h1>
+  </div>
+
+  <section class="card-small bg-white p-3" aria-label="Filtros do dashboard">
+    <%= form_with url: activity_dashboard_path, method: :get, local: true do %>
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <%= label_tag :farm_id, "Fazenda", class: "form-label" %>
+          <%= select_tag :farm_id,
+                         options_for_select([["Todas as fazendas", ""]] + @farms.map { |farm| [farm.name, farm.id] }, @selected_farm&.id),
+                         class: "form-select" %>
+        </div>
+        <div class="col-6 col-md-3">
+          <%= label_tag :date_start, "De", class: "form-label" %>
+          <%= date_field_tag :date_start, @date_start, class: "form-control" %>
+        </div>
+        <div class="col-6 col-md-3">
+          <%= label_tag :date_end, "Até", class: "form-label" %>
+          <%= date_field_tag :date_end, @date_end, class: "form-control" %>
+        </div>
+        <div class="col-12 col-md-2">
+          <%= button_tag "Aplicar", type: "submit", class: "btn btn-login" %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="card-small bg-white p-3 mt-3">
+    <h2><%= @selected_farm ? @selected_farm.name : "Todas as fazendas" %></h2>
+    <p><%= @dashboard_query.total_activities %>
+      <%= @dashboard_query.total_activities == 1 ? "atividade concluída" : "atividades concluídas" %></p>
+    <p>As atividades são agrupadas pela data de término dentro do período selecionado.</p>
+
+    <h3>Atividades ao longo do tempo</h3>
+    <ul>
+      <% @dashboard_query.activities_over_time.each do |date, count| %>
+        <li><%= date.strftime("%d/%m/%Y") %>: <%= count %></li>
+      <% end %>
+    </ul>
+
+    <h3>Atividades por fazenda</h3>
+    <ul>
+      <% @dashboard_query.activities_by_farm.each do |(_farm_id, farm_name), count| %>
+        <li><%= farm_name %>: <%= count %></li>
+      <% end %>
+    </ul>
+
+    <h3>Atividades por tipo</h3>
+    <ul>
+      <% @dashboard_query.activities_by_type.each do |type, count| %>
+        <li><%= type %>: <%= count %></li>
+      <% end %>
+    </ul>
+
+    <h3>Top 5 químicos por número de atividades</h3>
+    <ol>
+      <% @dashboard_query.top_chemicals.each do |chemical| %>
+        <li>
+          <%= link_to chemical.product_name,
+                      activity_dashboard_chemical_path(chemical.id, dashboard_filters) %>
+          <span><%= chemical.activity_count %> atividades</span>
+        </li>
+      <% end %>
+    </ol>
+
+    <h3>Químicos utilizados</h3>
+    <ul>
+      <% @dashboard_query.chemical_usage.each do |chemical| %>
+        <li>
+          <%= link_to chemical.product_name,
+                      activity_dashboard_chemical_path(chemical.id, dashboard_filters) %>
+          <span><%= chemical.activity_count %> atividades</span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

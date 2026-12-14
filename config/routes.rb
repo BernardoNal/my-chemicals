@@ -5,6 +5,10 @@ Rails.application.routes.draw do
   resources :farms
   get "myfarms" => 'farms#myfarms'
 
+  get "activities/dashboard", to: "activity_dashboards#index", as: :activity_dashboard
+  get "activities/dashboard/chemicals/:chemical_id", to: "activity_dashboards#chemical",
+      as: :activity_dashboard_chemical
+
   resources :activities do
     resources :activity_chemicals, only: %i[create]
     resources :responsibles, only: %i[create]

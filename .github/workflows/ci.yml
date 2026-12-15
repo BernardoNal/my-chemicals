@@ -40,25 +40,6 @@ jobs:
           ruby-version: "3.4.12"
           bundler-cache: true
 
-      # Keep the browser and driver versions aligned for Selenium system specs.
-      - name: Set up Chrome and matching ChromeDriver
-        id: setup-chrome
-        uses: browser-actions/setup-chrome@v2
-        with:
-          chrome-version: stable
-          install-chromedriver: true
-
-      # Selenium 4.18 resolves ChromeDriver from PATH; log both versions for CI diagnostics.
-      - name: Add ChromeDriver to PATH
-        env:
-          CHROMEDRIVER_PATH: ${{ steps.setup-chrome.outputs.chromedriver-path }}
-          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
-        run: |
-          echo "$(dirname "$CHROME_PATH")" >> "$GITHUB_PATH"
-          echo "$(dirname "$CHROMEDRIVER_PATH")" >> "$GITHUB_PATH"
-          "$CHROME_PATH" --version
-          "$CHROMEDRIVER_PATH" --version
-
       - name: Set up database
         run: bin/rails db:schema:load
 

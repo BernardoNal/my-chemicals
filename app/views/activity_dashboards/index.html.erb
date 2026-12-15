@@ -1,0 +1,266 @@
+<div class="container container-view dashboard-page my-4">
+  <% dashboard_filters = { period: @period, date_start: @date_start, date_end: @date_end, year: @selected_year, farm_id: @selected_farm&.id }.compact %>
+  <% activities_by_month = @dashboard_query.activities_by_month %>
+  <% activities_by_type = @dashboard_query.activities_by_type %>
+  <% activities_by_place = @dashboard_query.activities_by_place %>
+  <% top_chemicals = @dashboard_query.top_chemicals.to_a %>
+  <% chemical_usage = @dashboard_query.chemical_usage.to_a %>
+  <% month_names = %w[jan fev mar abr mai jun jul ago set out nov dez] %>
+  <% month_series = [] %>
+  <% month_cursor = @date_start.beginning_of_month %>
+  <% while month_cursor <= @date_end.beginning_of_month %>
+    <% month_series << [month_cursor, activities_by_month.fetch(month_cursor, 0)] %>
+    <% month_cursor = month_cursor.next_month %>
+  <% end %>
+  <% activity_type_total = activities_by_type.values.sum %>
+  <% donut_segments = [] %>
+  <% activity_type_legend = [] %>
+  <% percentage_cursor = 0.0 %>
+  <% type_colors = activities_by_type.keys.each_index.map { |index| "hsl(#{(index * 137.508).round % 360}, 38%, 40%)" } %>
+  <% activities_by_type.each_with_index do |(type, count), index| %>
+    <% percentage_end = index == activities_by_type.size - 1 ? 100.0 : percentage_cursor + (count.to_f / activity_type_total * 100) %>
+    <% donut_segments << "#{type_colors[index]} #{percentage_cursor.round(2)}% #{percentage_end.round(2)}%" %>
+    <% activity_type_legend << [type, count, (count.to_f / activity_type_total * 100).round, type_colors[index]] %>
+    <% percentage_cursor = percentage_end %>
+  <% end %>
+  <% donut_style = donut_segments.any? ? "conic-gradient(#{donut_segments.join(', ')})" : "conic-gradient(#eceee9 0 100%)" %>
+
+  <header class="dashboard-header">
+    <div>
+      <p class="dashboard-eyebrow">Visão geral</p>
+      <h1><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Atividades</h1>
+      <p class="dashboard-subtitle">Acompanhe a rotina e o uso de químicos nas suas fazendas.</p>
+    </div>
+    <%= link_to activities_path, class: "btn dashboard-header-link" do %>
+      <i class="fa-solid fa-list-check" aria-hidden="true"></i> Lista de atividades
+    <% end %>
+  </header>
+
+  <section class="dashboard-filter-card" aria-label="Filtros do dashboard">
+    <%= form_with url: activity_dashboard_path, method: :get, local: true do %>
+      <div class="dashboard-filters">
+        <% if @farms.one? %>
+          <div class="dashboard-farm-context">
+            <span class="dashboard-filter-label">Fazenda</span>
+            <span class="dashboard-farm-name"><i class="fa-solid fa-warehouse" aria-hidden="true"></i> <%= @farms.first.name %></span>
+            <%= hidden_field_tag :farm_id, @farms.first.id %>
+          </div>
+        <% elsif @farms.many? %>
+          <div class="dashboard-filter-field dashboard-farm-select">
+            <%= label_tag :farm_id, "Fazenda", class: "dashboard-filter-label" %>
+            <%= select_tag :farm_id,
+                           options_for_select([ ["Todas as fazendas", ""] ] + @farms.map { |farm| [farm.name, farm.id] }, @selected_farm&.id),
+                           class: "form-select" %>
+          </div>
+        <% else %>
+          <p class="dashboard-no-farms">Cadastre uma fazenda para consultar o dashboard de atividades.</p>
+        <% end %>
+
+        <div class="dashboard-period-controls" data-controller="dashboard-period">
+          <div class="dashboard-filter-field">
+            <%= label_tag :period, "Período", class: "dashboard-filter-label" %>
+            <%= select_tag :period,
+                           options_for_select([["Últimos 3 meses", "last_3_months"], ["Últimos 12 meses", "last_12_months"], ["Ano específico", "year"], ["Personalizado", "custom"]], @period),
+                           class: "form-select",
+                           data: { dashboard_period_target: "period", action: "change->dashboard-period#refresh" } %>
+          </div>
+          <div class="dashboard-filter-field dashboard-year-field" data-dashboard-period-target="yearFields" <%= "hidden" unless @period == "year" %>>
+            <%= label_tag :year, "Ano", class: "dashboard-filter-label" %>
+            <%= select_tag :year, options_for_select(@available_years, @selected_year || Date.current.year), class: "form-select" %>
+          </div>
+          <div class="dashboard-custom-period-fields" data-dashboard-period-target="customFields" <%= "hidden" unless @period == "custom" %>>
+            <div class="dashboard-filter-field">
+              <%= label_tag :date_start, "De", class: "dashboard-filter-label" %>
+              <%= date_field_tag :date_start, @date_start, class: "form-control" %>
+            </div>
+            <div class="dashboard-filter-field">
+              <%= label_tag :date_end, "Até", class: "dashboard-filter-label" %>
+              <%= date_field_tag :date_end, @date_end, class: "form-control" %>
+            </div>
+          </div>
+        </div>
+        <%= button_tag "Aplicar período", type: "submit", class: "btn dashboard-submit" %>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @invalid_period %>
+    <p class="dashboard-alert" role="alert"><%= flash.now[:alert] %></p>
+  <% end %>
+
+  <div class="dashboard-summary">
+    <section class="dashboard-summary-card dashboard-summary-primary">
+      <span class="dashboard-summary-label">Atividades concluídas</span>
+      <strong><%= @dashboard_query.total_activities %></strong>
+      <span class="dashboard-summary-note">no período selecionado</span>
+    </section>
+    <section class="dashboard-summary-card">
+      <span class="dashboard-summary-label">Período</span>
+      <strong class="dashboard-period"><%= @date_start.strftime("%d/%m/%Y") %> – <%= @date_end.strftime("%d/%m/%Y") %></strong>
+      <span class="dashboard-summary-note">considerando a data de término</span>
+    </section>
+    <section class="dashboard-summary-card">
+      <span class="dashboard-summary-label">Local</span>
+      <strong class="dashboard-farm-summary"><%= @selected_farm&.name || "Todas as fazendas" %></strong>
+      <span class="dashboard-summary-note"><%= @farms.one? ? "sua fazenda" : "escopo selecionado" %></span>
+    </section>
+  </div>
+
+  <ul class="nav nav-tabs dashboard-tabs" id="dashboardTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link dashboard-tab active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview-panel" type="button" role="tab" aria-controls="overview-panel" aria-selected="true">Visão geral</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link dashboard-tab" id="chemicals-tab" data-bs-toggle="tab" data-bs-target="#chemicals-panel" type="button" role="tab" aria-controls="chemicals-panel" aria-selected="false">Químicos utilizados</button>
+    </li>
+  </ul>
+
+  <div class="tab-content dashboard-tab-content">
+    <section class="tab-pane fade show active" id="overview-panel" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
+      <% if @dashboard_query.total_activities.zero? %>
+        <div class="dashboard-empty-state">
+          <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
+          <h2>Nenhuma atividade neste período</h2>
+          <p>Escolha outro intervalo de datas para consultar suas atividades concluídas.</p>
+        </div>
+      <% else %>
+        <div class="dashboard-content-grid">
+          <section class="dashboard-panel dashboard-panel-wide">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-eyebrow">Ritmo de trabalho</p>
+                <h2>Atividades por mês</h2>
+              </div>
+              <span class="dashboard-panel-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
+            </div>
+
+            <% max_month_count = month_series.map(&:last).max.to_f %>
+            <div class="dashboard-month-chart" role="list" aria-label="Atividades concluídas por mês">
+              <% month_series.each do |month, count| %>
+                <% month_label = "#{month_names[month.month - 1]}/#{month.year}" %>
+                <% column_height = max_month_count.zero? ? 0 : (count.to_f / max_month_count * 100).round %>
+                <div class="dashboard-month-column" role="listitem" aria-label="<%= month_label %>: <%= count %> atividades">
+                  <strong class="dashboard-month-value"><%= count %></strong>
+                  <div class="dashboard-month-track" aria-hidden="true">
+                    <span class="dashboard-month-fill" style="height: <%= column_height %>%"></span>
+                  </div>
+                  <span class="dashboard-month-label"><%= month_label %></span>
+                </div>
+              <% end %>
+            </div>
+          </section>
+
+          <section class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-eyebrow">Distribuição</p>
+                <h2>Por tipo de atividade</h2>
+              </div>
+              <span class="dashboard-panel-icon"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></span>
+            </div>
+
+            <div class="dashboard-donut-layout">
+              <div class="dashboard-donut" role="img" aria-label="Distribuição das atividades por tipo" style="background: <%= donut_style %>">
+                <span class="dashboard-donut-total"><strong><%= activity_type_total %></strong><small>atividades</small></span>
+              </div>
+              <ul class="dashboard-donut-legend" aria-label="Legenda por tipo de atividade">
+                <% activity_type_legend.each do |type, count, percentage, color| %>
+                  <li>
+                    <span class="dashboard-legend-color" style="background-color: <%= color %>" aria-hidden="true"></span>
+                    <span class="dashboard-legend-name"><%= type.presence || "Sem tipo" %></span>
+                    <span class="dashboard-legend-value"><%= count %> (<%= percentage %>%)</span>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          </section>
+
+          <section class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+              <div>
+                <p class="dashboard-eyebrow">Distribuição</p>
+                <h2>Principais locais</h2>
+              </div>
+              <span class="dashboard-panel-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+            </div>
+
+            <% max_place_count = activities_by_place.values.max.to_f %>
+            <ul class="dashboard-place-list">
+              <% activities_by_place.each do |place, count| %>
+                <% place_label = place.presence || "Local não informado" %>
+                <li>
+                  <div class="dashboard-place-heading">
+                    <span title="<%= place_label %>"><%= place_label %></span>
+                    <strong><%= count %></strong>
+                  </div>
+                  <div class="dashboard-bar-track" role="img" aria-label="<%= count %> atividades em <%= place_label %>">
+                    <span class="dashboard-bar-fill" style="width: <%= (count.to_f / max_place_count * 100).round %>%"></span>
+                  </div>
+                </li>
+              <% end %>
+            </ul>
+          </section>
+
+          <% if @farms.many? && @selected_farm.nil? %>
+            <section class="dashboard-panel">
+              <div class="dashboard-panel-heading">
+                <div>
+                  <p class="dashboard-eyebrow">Distribuição</p>
+                  <h2>Por fazenda</h2>
+                </div>
+                <span class="dashboard-panel-icon"><i class="fa-solid fa-warehouse" aria-hidden="true"></i></span>
+              </div>
+              <ul class="dashboard-simple-list">
+                <% @dashboard_query.activities_by_farm.each do |(_farm_id, farm_name), count| %>
+                  <li><span><%= farm_name %></span><strong><%= count %></strong></li>
+                <% end %>
+              </ul>
+            </section>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <section class="tab-pane fade" id="chemicals-panel" role="tabpanel" aria-labelledby="chemicals-tab" tabindex="0">
+      <section class="dashboard-panel dashboard-chemicals-panel">
+        <div class="dashboard-panel-heading">
+          <div>
+            <p class="dashboard-eyebrow">Aplicações registradas</p>
+            <h2>Químicos utilizados</h2>
+          </div>
+          <span class="dashboard-panel-icon"><i class="fa-solid fa-flask" aria-hidden="true"></i></span>
+        </div>
+
+        <% if chemical_usage.empty? %>
+          <p class="dashboard-empty-inline">Nenhum químico foi associado às atividades deste período.</p>
+        <% else %>
+          <ol class="dashboard-chemical-list">
+            <% top_chemicals.each_with_index do |chemical, index| %>
+              <li>
+                <span class="dashboard-chemical-rank"><%= index + 1 %></span>
+                <div class="dashboard-chemical-info">
+                  <%= link_to chemical.product_name, activity_dashboard_chemical_path(chemical.id, dashboard_filters) %>
+                  <span><%= chemical.activity_count %> <%= chemical.activity_count == 1 ? "atividade" : "atividades" %></span>
+                </div>
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+            <% end %>
+          </ol>
+          <% if chemical_usage.size > top_chemicals.size %>
+            <details class="dashboard-more-chemicals">
+              <summary>Ver todos os <%= chemical_usage.size %> químicos</summary>
+              <ul>
+                <% chemical_usage.drop(top_chemicals.size).each do |chemical| %>
+                  <li>
+                    <%= link_to chemical.product_name, activity_dashboard_chemical_path(chemical.id, dashboard_filters) %>
+                    <span><%= chemical.activity_count %> <%= chemical.activity_count == 1 ? "atividade" : "atividades" %></span>
+                  </li>
+                <% end %>
+              </ul>
+            </details>
+          <% end %>
+        <% end %>
+      </section>
+    </section>
+  </div>
+</div>

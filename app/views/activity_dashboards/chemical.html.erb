@@ -1,0 +1,49 @@
+<div class="container container-view dashboard-page my-4">
+  <% dashboard_filters = { period: @period, date_start: @date_start, date_end: @date_end, year: @selected_year, farm_id: @selected_farm&.id }.compact %>
+  <header class="dashboard-header">
+    <div>
+      <p class="dashboard-eyebrow">Detalhe de uso</p>
+      <h1><i class="fa-solid fa-flask" aria-hidden="true"></i> Químicos</h1>
+    </div>
+  </header>
+
+  <section class="dashboard-panel dashboard-chemical-detail">
+    <%= link_to activity_dashboard_path(dashboard_filters), class: "dashboard-back-link" do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar ao dashboard
+    <% end %>
+    <h2 class="dashboard-chemical-title"><%= @chemical.product_name %></h2>
+    <p class="dashboard-chemical-subtitle">Atividades concluídas no período selecionado.</p>
+    <span class="dashboard-detail-count">
+      <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+      <%= @chemical.activity_count %> <%= @chemical.activity_count == 1 ? "atividade" : "atividades" %>
+    </span>
+
+    <h3 class="dashboard-panel-heading mt-4">Fazendas e atividades</h3>
+    <% if @chemical_uses.empty? %>
+      <p class="dashboard-empty-inline">Não há registros deste químico no período selecionado.</p>
+    <% else %>
+      <div class="table-responsive">
+        <table class="table dashboard-detail-table">
+        <thead>
+          <tr>
+            <th scope="col">Data de término</th>
+            <th scope="col">Atividade</th>
+            <th scope="col">Fazenda</th>
+            <th scope="col">Quantidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @chemical_uses.each do |use| %>
+            <tr>
+              <td><%= use.activity.date_end&.strftime("%d/%m/%Y") %></td>
+              <td><%= use.activity.description %></td>
+              <td><%= use.activity.farm.name %></td>
+              <td><%= number_with_precision(use.quantity, precision: 2) %> <%= @chemical.measurement_unit %></td>
+            </tr>
+          <% end %>
+        </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+</div>

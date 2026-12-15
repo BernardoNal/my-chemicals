@@ -19,7 +19,9 @@ RSpec.describe "Activity navigation", type: :system do
     expect(page).to have_css(".activity-navigation-menu", visible: true)
     expect(page).to have_css("#activityNavigationToggle[aria-expanded='true']")
 
-    click_link "Lista de atividades"
+    within(".activity-navigation-menu") do
+      click_link "Lista de atividades"
+    end
 
     expect(page).to have_current_path(activities_path)
   end

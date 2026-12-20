@@ -1,0 +1,94 @@
+<main class="container inventory-dashboard-page">
+  <header class="inventory-dashboard-header">
+    <h1>Estoque da fazenda</h1>
+    <p>Visão consolidada dos produtos disponíveis nos galpões.</p>
+  </header>
+
+  <section class="inventory-dashboard-filters" aria-label="Filtros do estoque">
+    <%= form_with url: inventory_dashboard_path, method: :get do |form| %>
+      <div>
+        <%= form.label :farm_id, "Fazenda" %>
+        <%= form.collection_select :farm_id, @farms, :id, :name,
+              { selected: @selected_farm&.id, include_blank: "Selecione uma fazenda" } %>
+      </div>
+
+      <% if @selected_farm %>
+        <div>
+          <%= form.label :storage_id, "Galpão" %>
+          <%= form.collection_select :storage_id, @storages, :id, :name,
+                { selected: @selected_storage&.id, include_blank: "Todos os galpões" } %>
+        </div>
+      <% end %>
+
+      <%= form.submit "Aplicar" %>
+    <% end %>
+  </section>
+
+  <% if @farms.empty? %>
+    <section class="inventory-dashboard-empty" role="status">
+      <h2>Nenhuma fazenda disponível</h2>
+      <p>Cadastre uma fazenda para consultar o estoque.</p>
+    </section>
+  <% elsif @selected_farm.nil? %>
+    <section class="inventory-dashboard-empty" role="status">
+      <h2>Selecione uma fazenda</h2>
+      <p>O dashboard consolida o estoque de todos os galpões da fazenda escolhida.</p>
+    </section>
+  <% else %>
+    <section class="inventory-dashboard-stock" aria-labelledby="inventory-stock-title">
+      <h2 id="inventory-stock-title">
+        Estoque em <%= @selected_storage ? @selected_storage.name : @selected_farm.name %>
+      </h2>
+
+      <% if @stock_by_chemical.any? %>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Produto</th>
+              <th scope="col">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @stock_by_chemical.each do |chemical| %>
+              <tr>
+                <td><%= link_to chemical.product_name, chemical_path(chemical), data: { turbo_frame: :modal } %></td>
+                <td><%= number_with_precision(chemical.total, precision: 2) %> <%= chemical.measurement_unit %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p role="status">Nenhum produto com saldo disponível neste escopo.</p>
+      <% end %>
+    </section>
+
+    <section class="inventory-dashboard-recent" aria-labelledby="inventory-recent-title">
+      <h2 id="inventory-recent-title">Entradas recentes</h2>
+
+      <% if @recent_entries.any? %>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Produto</th>
+              <th scope="col">Galpão</th>
+              <th scope="col">Quantidade</th>
+              <th scope="col">Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_entries.each do |entry| %>
+              <tr>
+                <td><%= link_to entry.chemical.product_name, chemical_path(entry.chemical), data: { turbo_frame: :modal } %></td>
+                <td><%= entry.cart.storage.name %></td>
+                <td><%= number_with_precision(entry.quantity * entry.chemical.amount, precision: 2) %> <%= entry.chemical.measurement_unit %></td>
+                <td><%= (entry.cart.date_move || entry.created_at.to_date).strftime("%d/%m/%Y") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p role="status">Nenhuma entrada recente foi encontrada.</p>
+      <% end %>
+    </section>
+  <% end %>
+</main>

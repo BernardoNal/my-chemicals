@@ -49,7 +49,7 @@ class InventoryDashboardQuery
     Chemical.joins(cart_chemicals: { cart: :storage })
             .where(carts: { approved: true }, storages: { id: storages.select(:id) })
             .where("cart_chemicals.quantity < 0")
-            .where("#{movement_date_sql} BETWEEN ? AND ?", start_date, end_date)
+            .where("COALESCE(carts.date_move, cart_chemicals.created_at::date) BETWEEN ? AND ?", start_date, end_date)
             .select("chemicals.*, COUNT(*) AS movement_count, " \
                     "SUM(ABS(cart_chemicals.quantity) * chemicals.amount) AS consumed_quantity")
             .group("chemicals.id")
@@ -72,7 +72,13 @@ class InventoryDashboardQuery
     movements = CartChemical.joins(cart: :storage)
                             .where(carts: { approved: true }, storages: { id: storages.select(:id) })
                             .where.not(cart_chemicals: { quantity: 0 })
-    movements = movements.where("#{movement_date_sql} BETWEEN ? AND ?", start_date, end_date) if within_period
+    if within_period
+      movements = movements.where(
+        "COALESCE(carts.date_move, cart_chemicals.created_at::date) BETWEEN ? AND ?",
+        start_date,
+        end_date
+      )
+    end
     movements
   end
 

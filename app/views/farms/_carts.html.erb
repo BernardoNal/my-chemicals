@@ -29,6 +29,12 @@
         <h2 id="inventory-title">Estoque</h2>
         <p>Produtos registrados neste estoque</p>
       </div>
+      <%= link_to inventory_dashboard_path(farm_id: storage.farm_id),
+                  class: "inventory-dashboard-open-link",
+                  aria: { label: "Abrir dashboard de movimentações de estoque da fazenda #{storage.farm.name}" } do %>
+        <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+        <span>Dashboard da fazenda</span>
+      <% end %>
       <%= link_to farms_path(format: :pdf, farm_id: storage.farm_id, storage_id: storage.id),
                   class: "inventory-export-button", title: "Exportar PDF", aria: { label: "Exportar estoque em PDF" } do %>
         <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>

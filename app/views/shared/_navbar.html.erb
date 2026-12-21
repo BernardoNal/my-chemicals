@@ -21,9 +21,37 @@
           Bem vindo <%= current_user.first_name.titleize %> <i class="fa-solid fa-caret-down"></i>
           </a>
             <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-              <%= link_to myfarms_path, class: "dropdown-item" do %>
-              <i class="fa-brands fa-pagelines"></i>  </i>Fazendas
-              <% end %>
+              <div class="farm-navigation"
+                   data-controller="activity-menu"
+                   data-action="click@window->activity-menu#closeIfOutside keydown.esc@window->activity-menu#closeOnEscape">
+                <button class="dropdown-item farm-navigation-toggle"
+                        id="farmNavigationToggle"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="farmNavigationMenu"
+                        data-activity-menu-target="trigger"
+                        data-action="click->activity-menu#toggle">
+                  <span><i class="fa-brands fa-pagelines" aria-hidden="true"></i> Fazendas</span>
+                  <i class="fa-solid fa-chevron-right farm-navigation-chevron" aria-hidden="true" data-activity-menu-target="chevron"></i>
+                </button>
+                <ul class="dropdown-menu farm-navigation-menu" id="farmNavigationMenu" aria-labelledby="farmNavigationToggle" hidden data-activity-menu-target="menu">
+                  <li>
+                    <%= link_to myfarms_path, class: "dropdown-item" do %>
+                      <i class="fa-solid fa-tractor" aria-hidden="true"></i> Gerenciar
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to inventory_dashboard_path, class: "dropdown-item" do %>
+                      <i class="fa-solid fa-chart-column" aria-hidden="true"></i> Dashboard
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to farms_path, class: "dropdown-item" do %>
+                      <i class="fa-solid fa-warehouse" aria-hidden="true"></i> Estoque geral
+                    <% end %>
+                  </li>
+                </ul>
+              </div>
               <%= link_to carts_path, class: "dropdown-item" do %>
               <i class="fa-solid fa-sheet-plastic"></i>  </i>Registros
               <% end %>

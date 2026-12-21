@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   get "activities/dashboard", to: "activity_dashboards#index", as: :activity_dashboard
   get "activities/dashboard/chemicals/:chemical_id", to: "activity_dashboards#chemical",
       as: :activity_dashboard_chemical
+  get "inventory/dashboard", to: "inventory_dashboards#index", as: :inventory_dashboard
 
   resources :activities do
     resources :activity_chemicals, only: %i[create]

@@ -1,0 +1,246 @@
+<% movement_counts = @movement_counts_by_month %>
+<% consumption_by_unit = @consumption_by_month_and_unit %>
+<% most_used_chemicals = @most_used_chemicals.to_a %>
+<% recent_entries = @recent_entries.to_a %>
+<% month_starts = (1..@date_end.month).map { |month| Date.new(@selected_year, month, 1) } %>
+<% movement_total = movement_counts.values.sum { |counts| counts[:entries] + counts[:exits] } %>
+<% entry_total = movement_counts.values.sum { |counts| counts[:entries] } %>
+<% exit_total = movement_counts.values.sum { |counts| counts[:exits] } %>
+<% movement_peak = movement_counts.values.flat_map { |counts| [counts[:entries], counts[:exits]] }.max.to_f %>
+
+<main class="container container-view inventory-dashboard-page my-4">
+  <header class="inventory-dashboard-header">
+    <div>
+      <p class="inventory-dashboard-eyebrow">Acompanhamento</p>
+      <h1><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Movimentações de estoque</h1>
+      <p>Acompanhe entradas, saídas e consumo de produtos ao longo do ano.</p>
+    </div>
+    <% if @selected_storage %>
+      <%= link_to farms_path(storage_id: @selected_storage.id), class: "inventory-dashboard-back-link" do %>
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Abrir estoque
+      <% end %>
+    <% end %>
+  </header>
+
+  <section class="inventory-dashboard-filter-card" aria-label="Filtros do dashboard de estoque">
+    <%= form_with url: inventory_dashboard_path, method: :get, class: "inventory-dashboard-filters" do |form| %>
+      <div class="inventory-dashboard-filter-field">
+        <%= form.label :farm_id, "Fazenda" %>
+        <%= form.collection_select :farm_id, @farms, :id, :name,
+              { selected: @selected_farm&.id, include_blank: "Selecione uma fazenda" },
+              { class: "form-select" } %>
+      </div>
+
+      <% if @selected_farm %>
+        <div class="inventory-dashboard-filter-field">
+          <%= form.label :storage_id, "Detalhar galpão" %>
+          <%= form.collection_select :storage_id, @storages, :id, :name,
+                { selected: @selected_storage&.id, include_blank: "Todos os galpões" },
+                { class: "form-select" } %>
+        </div>
+      <% end %>
+
+      <div class="inventory-dashboard-filter-field inventory-dashboard-year-field">
+        <%= form.label :year, "Ano" %>
+        <%= form.select :year, options_for_select(@available_years, @selected_year), {}, class: "form-select" %>
+      </div>
+
+      <%= form.submit "Aplicar", class: "inventory-dashboard-submit" %>
+    <% end %>
+  </section>
+
+  <% if @farms.empty? %>
+    <section class="inventory-dashboard-empty" role="status">
+      <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
+      <h2>Nenhuma fazenda disponível</h2>
+      <p>Cadastre uma fazenda para acompanhar as movimentações do estoque.</p>
+    </section>
+  <% elsif @selected_farm.nil? %>
+    <section class="inventory-dashboard-empty" role="status">
+      <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
+      <h2>Selecione uma fazenda</h2>
+      <p>As movimentações dos galpões serão consolidadas para a fazenda escolhida.</p>
+    </section>
+  <% else %>
+    <section class="inventory-dashboard-summary" aria-label="Resumo das movimentações">
+      <div class="inventory-dashboard-summary-card inventory-dashboard-summary-primary">
+        <span>Itens movimentados</span>
+        <strong><%= movement_total %></strong>
+        <small>no ano de <%= @selected_year %></small>
+      </div>
+      <div class="inventory-dashboard-summary-card">
+        <span>Entradas registradas</span>
+        <strong><%= entry_total %></strong>
+        <small>itens adicionados ao estoque</small>
+      </div>
+      <div class="inventory-dashboard-summary-card">
+        <span>Saídas registradas</span>
+        <strong><%= exit_total %></strong>
+        <small>itens retirados do estoque</small>
+      </div>
+    </section>
+
+    <div class="inventory-dashboard-panels">
+      <section class="inventory-dashboard-panel inventory-dashboard-panel-wide" aria-labelledby="inventory-movements-title">
+        <div class="inventory-dashboard-panel-heading">
+          <div>
+            <p class="inventory-dashboard-eyebrow">Entradas e saídas</p>
+            <h2 id="inventory-movements-title">Movimentações por mês</h2>
+          </div>
+          <span class="inventory-dashboard-panel-icon" aria-hidden="true">
+            <i class="fa-solid fa-chart-simple"></i>
+          </span>
+        </div>
+
+        <div class="inventory-dashboard-legend" aria-hidden="true">
+          <span><i class="inventory-dashboard-legend-entry"></i> Entradas</span>
+          <span><i class="inventory-dashboard-legend-exit"></i> Saídas</span>
+        </div>
+
+        <% if movement_total.positive? %>
+          <div class="inventory-month-chart" role="list" aria-label="Entradas e saídas mensais no ano de <%= @selected_year %>">
+            <% month_starts.each do |month| %>
+              <% counts = movement_counts.fetch(month, { entries: 0, exits: 0 }) %>
+              <% entry_height = movement_peak.positive? ? (counts[:entries].to_f / movement_peak * 100).round : 0 %>
+              <% exit_height = movement_peak.positive? ? (counts[:exits].to_f / movement_peak * 100).round : 0 %>
+              <div class="inventory-month-column" role="listitem"
+                   aria-label="<%= I18n.l(month, format: '%B') %>: <%= counts[:entries] %> entradas e <%= counts[:exits] %> saídas">
+                <div class="inventory-month-values">
+                  <span><%= counts[:entries] %></span>
+                  <span><%= counts[:exits] %></span>
+                </div>
+                <div class="inventory-month-bars">
+                  <span class="inventory-month-bar inventory-month-bar-entry" style="height: <%= entry_height %>%"></span>
+                  <span class="inventory-month-bar inventory-month-bar-exit" style="height: <%= exit_height %>%"></span>
+                </div>
+                <span class="inventory-month-label"><%= I18n.l(month, format: '%b') %></span>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="inventory-dashboard-empty-inline" role="status">
+            <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+            <p>Nenhuma movimentação foi registrada neste ano.</p>
+          </div>
+        <% end %>
+      </section>
+
+      <section class="inventory-dashboard-panel inventory-dashboard-panel-wide" aria-labelledby="inventory-consumption-title">
+        <div class="inventory-dashboard-panel-heading">
+          <div>
+            <p class="inventory-dashboard-eyebrow">Saídas aprovadas</p>
+            <h2 id="inventory-consumption-title">Consumo por mês</h2>
+          </div>
+          <span class="inventory-dashboard-panel-icon" aria-hidden="true">
+            <i class="fa-solid fa-arrow-trend-down"></i>
+          </span>
+        </div>
+
+        <% if consumption_by_unit.any? %>
+          <div class="inventory-consumption-units">
+            <% consumption_by_unit.each do |unit, monthly_totals| %>
+              <% unit_peak = monthly_totals.values.map(&:to_f).max.to_f %>
+              <section class="inventory-consumption-unit" aria-label="Consumo mensal em <%= unit.presence || 'unidade não informada' %>">
+                <h3><%= unit.presence || "Unidade não informada" %></h3>
+                <div class="inventory-consumption-chart" role="list" aria-label="Consumo mensal em <%= unit %>">
+                  <% month_starts.each do |month| %>
+                    <% quantity = monthly_totals.fetch(month, 0).to_f %>
+                    <% bar_height = unit_peak.positive? ? (quantity / unit_peak * 100).round : 0 %>
+                    <div class="inventory-consumption-column" role="listitem"
+                         aria-label="<%= I18n.l(month, format: '%B') %>: <%= number_with_precision(quantity, precision: 2) %> <%= unit %>">
+                      <span class="inventory-consumption-value"><%= number_with_precision(quantity, precision: 2) %></span>
+                      <div class="inventory-consumption-track">
+                        <span class="inventory-consumption-fill" style="height: <%= bar_height %>%"></span>
+                      </div>
+                      <span class="inventory-month-label"><%= I18n.l(month, format: '%b') %></span>
+                    </div>
+                  <% end %>
+                </div>
+              </section>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="inventory-dashboard-empty-inline" role="status">
+            <i class="fa-solid fa-seedling" aria-hidden="true"></i>
+            <p>Nenhuma saída de produto foi registrada neste ano.</p>
+          </div>
+        <% end %>
+      </section>
+
+      <section class="inventory-dashboard-panel" aria-labelledby="inventory-most-used-title">
+        <div class="inventory-dashboard-panel-heading">
+          <div>
+            <p class="inventory-dashboard-eyebrow">Produtos com mais saídas</p>
+            <h2 id="inventory-most-used-title">Mais utilizados</h2>
+          </div>
+          <span class="inventory-dashboard-panel-icon" aria-hidden="true">
+            <i class="fa-solid fa-ranking-star"></i>
+          </span>
+        </div>
+
+        <% if most_used_chemicals.any? %>
+          <% max_chemical_movements = most_used_chemicals.first.movement_count.to_f %>
+          <ol class="inventory-most-used-list">
+            <% most_used_chemicals.each_with_index do |chemical, index| %>
+              <% usage_width = max_chemical_movements.positive? ? (chemical.movement_count.to_f / max_chemical_movements * 100).round : 0 %>
+              <li>
+                <span class="inventory-most-used-rank"><%= index + 1 %></span>
+                <div class="inventory-most-used-content">
+                  <div class="inventory-most-used-heading">
+                    <%= link_to chemical.product_name, chemical_path(chemical), data: { turbo_frame: :modal } %>
+                    <strong><%= chemical.movement_count %> <%= chemical.movement_count == 1 ? "saída" : "saídas" %></strong>
+                  </div>
+                  <div class="inventory-most-used-track" aria-hidden="true">
+                    <span style="width: <%= usage_width %>%"></span>
+                  </div>
+                  <small>Consumo: <%= number_with_precision(chemical.consumed_quantity, precision: 2) %> <%= chemical.measurement_unit %></small>
+                </div>
+              </li>
+            <% end %>
+          </ol>
+        <% else %>
+          <div class="inventory-dashboard-empty-inline" role="status">
+            <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+            <p>Nenhuma saída de produto foi registrada neste ano.</p>
+          </div>
+        <% end %>
+      </section>
+
+      <section class="inventory-dashboard-panel" aria-labelledby="inventory-recent-title">
+        <div class="inventory-dashboard-panel-heading">
+          <div>
+            <p class="inventory-dashboard-eyebrow">Movimentações aprovadas</p>
+            <h2 id="inventory-recent-title">Entradas recentes</h2>
+          </div>
+          <span class="inventory-dashboard-panel-icon" aria-hidden="true">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </span>
+        </div>
+
+        <% if recent_entries.any? %>
+          <ol class="inventory-recent-list">
+            <% recent_entries.each do |entry| %>
+              <li>
+                <div class="inventory-recent-heading">
+                  <%= link_to entry.chemical.product_name, chemical_path(entry.chemical), data: { turbo_frame: :modal } %>
+                  <strong><%= number_with_precision(entry.quantity * entry.chemical.amount, precision: 2) %> <%= entry.chemical.measurement_unit %></strong>
+                </div>
+                <div class="inventory-recent-meta">
+                  <span><i class="fa-solid fa-warehouse" aria-hidden="true"></i> <%= entry.cart.storage.name %></span>
+                  <time datetime="<%= (entry.cart.date_move || entry.created_at.to_date).iso8601 %>">
+                    <%= (entry.cart.date_move || entry.created_at.to_date).strftime("%d/%m/%Y") %>
+                  </time>
+                </div>
+              </li>
+            <% end %>
+          </ol>
+        <% else %>
+          <div class="inventory-dashboard-empty-inline" role="status">
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            <p>Nenhuma entrada recente foi encontrada neste período.</p>
+          </div>
+        <% end %>
+      </section>
+    </div>
+  <% end %>
+</main>

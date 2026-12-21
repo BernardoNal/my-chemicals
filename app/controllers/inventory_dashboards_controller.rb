@@ -1,5 +1,5 @@
 class InventoryDashboardsController < ApplicationController
-  # Show farm-wide stock by default, with an optional storage-level detail.
+  # Show movement trends for the selected farm, with an optional storage detail.
   def index
     @farms = policy_scope(Farm).order(:name)
     @selected_farm = selected_farm
@@ -7,8 +7,25 @@ class InventoryDashboardsController < ApplicationController
     @selected_storage = selected_storage
     inventory_storages = @selected_storage ? @storages.where(id: @selected_storage.id) : @storages
 
-    @dashboard_query = InventoryDashboardQuery.new(storages: inventory_storages)
-    @stock_by_chemical = @dashboard_query.stock_by_chemical
+    year_query = InventoryDashboardQuery.new(
+      storages: inventory_storages,
+      start_date: Date.current.beginning_of_year,
+      end_date: Date.current
+    )
+    @available_years = year_query.available_years
+    requested_year = params[:year].to_i
+    @selected_year = @available_years.include?(requested_year) ? requested_year : Date.current.year
+    @date_start = Date.new(@selected_year, 1, 1)
+    @date_end = [Date.new(@selected_year, 12, 31), Date.current].min
+
+    @dashboard_query = InventoryDashboardQuery.new(
+      storages: inventory_storages,
+      start_date: @date_start,
+      end_date: @date_end
+    )
+    @movement_counts_by_month = @dashboard_query.movements_by_month
+    @consumption_by_month_and_unit = @dashboard_query.consumption_by_month_and_unit
+    @most_used_chemicals = @dashboard_query.most_used_chemicals
     @recent_entries = @dashboard_query.recent_entries
   end
 

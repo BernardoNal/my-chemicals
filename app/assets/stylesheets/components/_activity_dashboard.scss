@@ -34,11 +34,13 @@
   color: #fff;
 }
 
-.activity-navigation {
+.activity-navigation,
+.farm-navigation {
   position: relative;
 }
 
-.activity-navigation-toggle {
+.activity-navigation-toggle,
+.farm-navigation-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47,24 +49,30 @@
 }
 
 .activity-navigation-toggle:before,
-.activity-navigation-toggle:after {
+.activity-navigation-toggle:after,
+.farm-navigation-toggle:before,
+.farm-navigation-toggle:after {
   display: none;
 }
 
 .activity-navigation-toggle:focus-visible,
-.activity-navigation-menu .dropdown-item:focus-visible {
+.activity-navigation-menu .dropdown-item:focus-visible,
+.farm-navigation-toggle:focus-visible,
+.farm-navigation-menu .dropdown-item:focus-visible {
   outline: 2px solid $dark-green;
   outline-offset: -2px;
 }
 
-.activity-navigation-menu {
+.activity-navigation-menu,
+.farm-navigation-menu {
   top: 0;
   left: 100%;
   right: auto;
   margin-left: 0.125rem;
 }
 
-.activity-navigation-menu.opens-left {
+.activity-navigation-menu.opens-left,
+.farm-navigation-menu.opens-left {
   right: 100%;
   left: auto;
   margin-right: 0.125rem;
@@ -848,7 +856,8 @@
 }
 
 @media (max-width: 575.98px) {
-  .activity-navigation-menu {
+  .activity-navigation-menu,
+  .farm-navigation-menu {
     position: static;
     margin: 2px 0 4px 12px;
     right: auto;

@@ -34,6 +34,15 @@ The project started as a collaborative application developed during a Le Wagon c
   - Support approval workflows for stock operations
   - Track pending and recorded movements
 
+- **Inventory Dashboard**
+  - Review approved stock entries and withdrawals by month
+  - Follow monthly product consumption, grouped by measurement unit
+  - See the five products with the most outgoing movement records
+  - Review the latest approved stock entries and their storage locations
+  - Filter by calendar year and optionally focus on one storage
+  - Consolidate all storages in a selected farm by default
+  - Access the dashboard from **Farms → Dashboard** in the navigation menu
+
 - **Agricultural Activities**
   - Register agricultural activities
   - Associate chemical products with activities

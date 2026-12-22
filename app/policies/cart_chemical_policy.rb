@@ -1,6 +1,6 @@
 class CartChemicalPolicy < ApplicationPolicy
   def create?
-    record.cart.storage.farm.user == user
+    CartPolicy.farms_with_access(user).exists?(id: record.cart.storage.farm_id)
   end
 
   def destroy?

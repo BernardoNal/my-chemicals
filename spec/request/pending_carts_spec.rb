@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Pending carts", type: :request do
   include Devise::Test::IntegrationHelpers
 
-  fixtures :users, :farms, :storages, :carts
+  fixtures :users, :farms, :storages, :carts, :employees
 
   before do
     sign_in users(:henrique)
@@ -40,6 +40,17 @@ RSpec.describe "Pending carts", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("Saída ##{other_cart.id}")
+    end
+
+    it "keeps pending carts available to assigned farm managers" do
+      employees(:one).update_column(:manager, true)
+      sign_out users(:henrique)
+      sign_in users(:carlos)
+
+      get pending_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Saída ##{carts(:three).id}")
     end
   end
 end

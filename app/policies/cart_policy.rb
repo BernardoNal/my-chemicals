@@ -1,14 +1,19 @@
 class CartPolicy < ApplicationPolicy
+  def self.farms_with_access(user)
+    managed_farms = Farm.where(id: Employee.where(user_id: user.id, manager: true).select(:farm_id))
+    Farm.where(user_id: user.id).or(managed_farms)
+  end
+
   def show?
-    !record.approved?
+    authorized_farm? && !record.approved?
   end
 
   def create?
-    true
+    authorized_farm?
   end
 
   def update?
-    true
+    authorized_farm?
   end
 
   def pending?
@@ -16,21 +21,25 @@ class CartPolicy < ApplicationPolicy
   end
 
   def record?
-    true
+    authorized_farm?
   end
 
   def destroy?
     record.storage.farm.user == user
   end
 
+  private
+
+  def authorized_farm?
+    farm = record&.storage&.farm
+    return false unless farm
+
+    self.class.farms_with_access(user).exists?(id: farm.id)
+  end
+
   class Scope < Scope
-    # NOTE: Be explicit about which records you allow access to!
-    # def resolve
-    #   scope.all
-    # end
     def resolve
-      user_storage_ids = user.storages.pluck(:id)
-      scope.where(storage_id: user_storage_ids)
+      scope.joins(:storage).where(storages: { farm_id: CartPolicy.farms_with_access(user).select(:id) })
     end
   end
 end

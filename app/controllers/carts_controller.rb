@@ -7,7 +7,10 @@ class CartsController < ApplicationController
     @start_date = params[:start_date].present? ? Date.parse(params[:start_date]) : Date.current.beginning_of_month
     @end_date = params[:end_date].present? ? Date.parse(params[:end_date]) : Date.current
 
-    @carts = policy_scope(Cart).where(date_move: @start_date..@end_date).order(updated_at: :desc)
+    @carts = policy_scope(Cart)
+             .where(storage_id: current_user.storages.select(:id))
+             .where(date_move: @start_date..@end_date)
+             .order(updated_at: :desc)
     @chemicals = Chemical.joins(:cart_chemicals)
     .where(cart_chemicals: { cart_id: @carts.ids })
     .distinct
@@ -24,23 +27,17 @@ class CartsController < ApplicationController
 
   # Displays a list of pending carts
   def pending
-    base_scope = policy_scope(Cart).where(approved: false)
-
-    managed_farm_ids = current_user.employees
-                                  .where(manager: true)
-                                  .pluck(:farm_id)
-
-    @carts = base_scope.or(
-      Cart.where(approved: false, farm_id: managed_farm_ids)
-    )
-
+    @carts = policy_scope(Cart).where(approved: false)
     authorize @carts
-    end
+  end
 
   # Creates a new cart
   def create
     @cart = Cart.new
-    @storage = Storage.find(params[:storage_id])
+    authorized_farm_ids = CartPolicy.farms_with_access(current_user).select(:id)
+    @storage = Storage.where(farm_id: authorized_farm_ids).find_by(id: params[:storage_id])
+    raise Pundit::NotAuthorizedError unless @storage
+
     set_new_cart
     authorize @cart
     if @cart.save
@@ -89,10 +86,8 @@ class CartsController < ApplicationController
 
   # Sets the cart instance variable based on the provided id
   def set_cart
-    @cart = Cart.find(params[:id])
-  rescue ActiveRecord::RecordNotFound
-    flash[:alert] = "Carrinho não encontrado."
-    redirect_to root_path
+    @cart = policy_scope(Cart).find_by(id: params[:id])
+    raise Pundit::NotAuthorizedError unless @cart
   end
 
   # Sets the new cart instance variable

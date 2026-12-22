@@ -1,4 +1,9 @@
 class CartPolicy < ApplicationPolicy
+  def self.farms_with_access(user)
+    managed_farms = Farm.where(id: Employee.where(user_id: user.id, manager: true).select(:farm_id))
+    Farm.where(user_id: user.id).or(managed_farms)
+  end
+
   def show?
     authorized_farm? && !record.approved?
   end
@@ -29,17 +34,12 @@ class CartPolicy < ApplicationPolicy
     farm = record&.storage&.farm
     return false unless farm
 
-    farm.user_id == user.id || Employee.exists?(farm_id: farm.id, user_id: user.id, manager: true)
+    self.class.farms_with_access(user).exists?(id: farm.id)
   end
 
   class Scope < Scope
     def resolve
-      managed_farms = Farm.where(
-        id: Employee.where(user_id: user.id, manager: true).select(:farm_id)
-      )
-      authorized_farms = Farm.where(user_id: user.id).or(managed_farms)
-
-      scope.joins(:storage).where(storages: { farm_id: authorized_farms.select(:id) })
+      scope.joins(:storage).where(storages: { farm_id: CartPolicy.farms_with_access(user).select(:id) })
     end
   end
 end

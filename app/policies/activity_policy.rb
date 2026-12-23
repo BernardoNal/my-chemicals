@@ -3,10 +3,11 @@ class ActivityPolicy < ApplicationPolicy
     record.farm.user == user
   end
   def new?
-    true
+    user.farms.exists?
   end
+
   def create?
-    true
+    record.farm_id.present? && user.farms.exists?(id: record.farm_id)
   end
 
   def edit?

@@ -30,16 +30,28 @@ RSpec.describe ActivityPolicy, type: :policy do
   describe "new?" do
     let(:user) { other_user }
 
-    it "allows access" do
+    it "allows users who own a farm to open the form" do
       expect(policy.new?).to be(true)
+    end
+
+    it "denies users who do not own a farm" do
+      expect(described_class.new(users(:carlos), activity).new?).to be(false)
     end
   end
 
   describe "create?" do
-    let(:user) { other_user }
+    let(:user) { owner }
 
-    it "allows access" do
+    it "allows creation in a farm owned by the user" do
       expect(policy.create?).to be(true)
+    end
+
+    it "denies creation in a farm owned by another user" do
+      expect(described_class.new(other_user, activity).create?).to be(false)
+    end
+
+    it "denies creation without a farm" do
+      expect(described_class.new(owner, Activity.new).create?).to be(false)
     end
   end
 

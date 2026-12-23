@@ -62,9 +62,10 @@ class ActivitiesController < ApplicationController
 
   # Updates a activity
   def update
+    @activity.assign_attributes(activity_params)
     set_datas
     authorize @activity
-    if @activity.update(activity_params)
+    if @activity.save
       redirect_to activity_path(@activity)
       flash[:alert] = "Atividade atualizada com sucesso."
 
@@ -91,12 +92,11 @@ class ActivitiesController < ApplicationController
 
   # Sets the activity instance variable based on the provided id
   def set_activity
-    @activity = Activity.find(params[:id])
+    @activity = policy_scope(Activity).find_by(id: params[:id]) || raise(Pundit::NotAuthorizedError)
   end
 
   def set_datas
-    @activity.date_start =params[:date_start]
-    @activity.date_end = params[:date_end]
+    @activity.assign_attributes(date_start: params[:date_start], date_end: params[:date_end])
   end
 
   def filter

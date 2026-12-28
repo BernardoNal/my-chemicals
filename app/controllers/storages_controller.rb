@@ -28,8 +28,9 @@ class StoragesController < ApplicationController
 
   # Updates a storage
   def update
+    @storage.assign_attributes(storage_params)
     authorize @storage
-    if @storage.update(storage_params)
+    if @storage.save
       redirect_to myfarms_path
       flash[:alert] = "Galpão atualizado com sucesso."
 
@@ -56,6 +57,6 @@ class StoragesController < ApplicationController
 
   # Sets the storage instance variable based on the provided id
   def set_storage
-    @storage = Storage.find(params[:id])
+    @storage = policy_scope(Storage).find_by(id: params[:id]) || raise(Pundit::NotAuthorizedError)
   end
 end

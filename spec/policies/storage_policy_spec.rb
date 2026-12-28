@@ -9,11 +9,29 @@ RSpec.describe StoragePolicy, type: :policy do
 
   subject(:policy) { described_class.new(user, storage) }
 
+  describe "new?" do
+    it "allows a user who owns a farm to open the form" do
+      expect(described_class.new(owner, Storage.new).new?).to be(true)
+    end
+
+    it "denies a user who does not own a farm" do
+      expect(described_class.new(users(:carlos), Storage.new).new?).to be(false)
+    end
+  end
+
   describe "create?" do
     let(:user) { owner }
 
-    it "allows creating a storage" do
-      expect(policy.create?).to be(true)
+    it "allows creating a storage in a farm owned by the user" do
+      expect(described_class.new(owner, Storage.new(farm: farms(:one))).create?).to be(true)
+    end
+
+    it "denies creating a storage in another user's farm" do
+      expect(described_class.new(owner, Storage.new(farm: farms(:two))).create?).to be(false)
+    end
+
+    it "lets invalid missing-farm input reach model validation" do
+      expect(described_class.new(owner, Storage.new).create?).to be(true)
     end
   end
 

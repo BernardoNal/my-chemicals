@@ -4,7 +4,8 @@ class StoragePolicy < ApplicationPolicy
   end
 
   def create?
-    owned_farm?
+    # Keep missing-farm submissions on the form so model validation can render its errors.
+    record.farm_id.blank? || owned_farm?
   end
 
   def update?

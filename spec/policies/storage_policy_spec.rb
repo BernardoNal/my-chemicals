@@ -30,8 +30,8 @@ RSpec.describe StoragePolicy, type: :policy do
       expect(described_class.new(owner, Storage.new(farm: farms(:two))).create?).to be(false)
     end
 
-    it "denies creating a storage without a farm" do
-      expect(described_class.new(owner, Storage.new).create?).to be(false)
+    it "lets invalid missing-farm input reach model validation" do
+      expect(described_class.new(owner, Storage.new).create?).to be(true)
     end
   end
 
